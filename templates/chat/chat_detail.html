@@ -8,92 +8,138 @@
   <div class="row justify-content-center">
     <div class="col-lg-8">
 
-      <!-- Chat Container Card -->
-      <div class="glass-panel d-flex flex-column" style="height: 75vh; max-height: 800px; overflow: hidden;">
+      <!-- WhatsApp-style Chat Container -->
+      <div class="glass-panel d-flex flex-column" style="height: 80vh; max-height: 820px; overflow: hidden;">
         
         <!-- Chat Header -->
         <div class="p-3 border-bottom border-subtle d-flex align-items-center justify-content-between" style="background: var(--bg-surface);">
-          <div class="d-flex align-items-center gap-3">
+          <div class="d-flex align-items-center gap-3 min-w-0">
             <a href="{% url 'chat_list' %}" class="btn btn-sm btn-outline-secondary border-0 p-1">
               <i class="bi bi-arrow-left fs-5"></i>
             </a>
             
-            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 42px; height: 42px; background: var(--brand-primary-light); color: var(--brand-primary); border: 2px solid var(--brand-primary);">
-              {{ other_user.first_name|default:other_user.username|slice:":1"|upper }}
-            </div>
+            <a href="{% url 'user_profile' other_user.id %}" class="d-flex align-items-center gap-2 text-decoration-none min-w-0">
+              {% if other_user.profile_picture %}
+                <img src="{{ other_user.profile_picture.url }}" alt="{{ other_user.username }}" class="rounded-circle object-fit-cover shadow-sm" style="width: 42px; height: 42px; border: 2px solid var(--brand-primary);">
+              {% else %}
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm flex-shrink-0" style="width: 42px; height: 42px; background: var(--brand-primary-light); color: var(--brand-primary); border: 2px solid var(--brand-primary);">
+                  {{ other_user.first_name|default:other_user.username|slice:":1"|upper }}
+                </div>
+              {% endif %}
 
-            <div>
-              <div class="d-flex align-items-center gap-2">
-                <h6 class="fw-bold mb-0" style="color: var(--text-main);">
+              <div class="min-w-0">
+                <h6 class="fw-bold mb-0 text-truncate" style="color: var(--text-main);">
                   {{ other_user.get_full_name|default:other_user.username }}
                 </h6>
-                <span class="badge bg-warning text-dark font-monospace" style="font-size: 0.65rem;">
-                  ADDING SOON
-                </span>
+                <small class="text-success fw-semibold d-block text-truncate" style="font-size: 0.72rem;">
+                  <i class="bi bi-circle-fill me-1" style="font-size: 0.45rem;"></i>{{ other_user.get_role_display }} • {{ other_user.locality|default:other_user.city }}
+                </small>
               </div>
-              <small class="text-muted" style="font-size: 0.75rem;">
-                {{ other_user.get_role_display }} • {{ other_user.locality|default:other_user.city }}
-              </small>
-            </div>
-          </div>
-
-          <div class="d-flex align-items-center gap-2">
-            {% if conversation.job %}
-              <a href="{% url 'job_detail' conversation.job.id %}" class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex" title="View Job Details">
-                <i class="bi bi-briefcase me-1"></i> Job Details
-              </a>
-            {% endif %}
-            <a href="tel:{{ other_user.phone_number }}" class="btn btn-sm btn-brand px-3" title="Call User Directly">
-              <i class="bi bi-telephone-fill me-1"></i> Call
             </a>
           </div>
-        </div>
 
-        <!-- Adding Soon In-Development Notification Ribbon -->
-        <div class="py-2 px-3 border-bottom border-subtle small d-flex align-items-center justify-content-between" style="background: var(--brand-primary-light); color: var(--brand-primary); font-size: 0.8rem;">
-          <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-info-circle-fill"></i>
-            <span><strong>Chat Preview:</strong> Voice notes and instant AI wage negotiation are <strong>adding soon</strong> in Phase 2. Use direct phone call for urgent site arrivals.</span>
+          <div class="d-flex align-items-center gap-2 flex-shrink-0">
+            {% if conversation.job %}
+              <a href="{% url 'job_detail' conversation.job.id %}" class="btn btn-sm btn-outline-secondary d-none d-sm-inline-flex" title="View Job Details">
+                <i class="bi bi-briefcase me-1"></i> Job
+              </a>
+            {% endif %}
+            {% if other_user.phone_number %}
+              <a href="tel:{{ other_user.phone_number }}" class="btn btn-sm btn-brand px-3" title="Call Directly">
+                <i class="bi bi-telephone-fill"></i>
+              </a>
+            {% endif %}
           </div>
-          <a href="tel:{{ other_user.phone_number }}" class="fw-bold text-decoration-none text-nowrap ms-2" style="color: var(--brand-primary);">
-            <i class="bi bi-telephone"></i> Call {{ other_user.phone_number|default:"Now" }}
-          </a>
         </div>
 
-        <!-- Chat Messages Area with HTMX live polling every 5s -->
-        <div class="flex-grow-1 p-3 overflow-y-auto" id="chat-messages-container"
+        {% if conversation.job %}
+          <div class="px-3 py-2 border-bottom border-subtle small d-flex justify-content-between align-items-center" style="background: var(--brand-primary-light); color: var(--brand-primary);">
+            <span class="text-truncate fw-semibold">
+              <i class="bi bi-briefcase-fill me-1"></i>{{ conversation.job.title }} • ₹{{ conversation.job.pay_offered|floatformat:0 }}/day
+            </span>
+            <a href="{% url 'job_detail' conversation.job.id %}" class="text-decoration-none fw-bold small text-nowrap ms-2" style="color: var(--brand-primary);">View Job</a>
+          </div>
+        {% endif %}
+
+        <!-- WhatsApp Messages Stream with Smart HTMX Polling -->
+        <div class="flex-grow-1 p-3 overflow-y-auto wa-chat-bg" id="chat-messages-container"
              hx-get="{% url 'chat_detail' conversation.id %}?poll=true"
-             hx-trigger="every 5s"
+             hx-trigger="every 4s"
              hx-target="#chat-messages-container"
-             hx-swap="innerHTML"
-             style="background: var(--bg-canvas);">
+             hx-swap="innerHTML">
           {% include 'chat/partials/message_stream.html' %}
         </div>
 
-        <!-- Message Input Box with HTMX Submission -->
-        <div class="p-3 border-top border-subtle" style="background: var(--bg-surface);">
-          <form method="POST" action="{% url 'chat_detail' conversation.id %}" 
-                hx-post="{% url 'chat_detail' conversation.id %}"
-                hx-target="#chat-messages-container"
-                hx-swap="beforeend"
-                hx-on::after-request="this.reset(); document.getElementById('chat-messages-container').scrollTop = document.getElementById('chat-messages-container').scrollHeight;">
+        <!-- Reply-To Preview Bar (Hidden by default) -->
+        <div id="reply-preview-bar" class="px-3 py-2 border-top border-subtle d-none align-items-center justify-content-between" style="background: var(--bg-canvas);">
+          <div class="wa-reply-quote mb-0 flex-grow-1 me-2">
+            <strong class="d-block" style="color: var(--brand-primary);" id="reply-preview-sender"></strong>
+            <span class="text-muted text-truncate d-block" id="reply-preview-text"></span>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-secondary border-0" onclick="clearReply()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <!-- Photo Attachment Preview Bar -->
+        <div id="photo-preview-bar" class="px-3 py-2 border-top border-subtle d-none align-items-center justify-content-between" style="background: var(--bg-canvas);">
+          <div class="d-flex align-items-center gap-2">
+            <img id="chat-photo-thumb" src="" alt="Preview" class="rounded-2 object-fit-cover" style="width: 44px; height: 44px;">
+            <span class="small fw-semibold text-muted" id="chat-photo-name"></span>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-danger border-0" onclick="clearChatPhoto()">
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+
+        <!-- Quick Replies & Emoji Bar -->
+        <div class="px-3 py-2 border-top border-subtle d-flex gap-2 overflow-x-auto" style="background: var(--bg-surface); scrollbar-width: none;">
+          <button type="button" class="wa-quick-chip" onclick="insertQuickText('👍 Confirmed, on my way!')">👍 On my way</button>
+          <button type="button" class="wa-quick-chip" onclick="insertQuickText('📍 Please share exact landmark')">📍 Landmark?</button>
+          <button type="button" class="wa-quick-chip" onclick="insertQuickText('🕒 Will reach by 8:30 AM')">🕒 Reach by 8:30 AM</button>
+          <button type="button" class="wa-quick-chip" onclick="insertQuickText('✅ Work completed, please review')">✅ Work done</button>
+          <button type="button" class="wa-quick-chip" onclick="insertQuickText('🙏 Thank you!')">🙏 Thank you</button>
+        </div>
+
+        <!-- WhatsApp Input Composer -->
+        <div class="p-2 p-md-3 border-top border-subtle" style="background: var(--bg-surface);">
+          <form method="POST" action="{% url 'chat_detail' conversation.id %}" enctype="multipart/form-data" id="chat-send-form">
             {% csrf_token %}
-            <div class="input-group">
+            <input type="hidden" name="reply_to_id" id="reply_to_id" value="">
+            <input type="file" name="attachment" id="chat-photo-input" accept="image/*" class="d-none">
+
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn btn-outline-secondary rounded-circle p-2 border-0" onclick="document.getElementById('chat-photo-input').click()" title="Attach Site / Work Photo">
+                <i class="bi bi-camera-fill fs-5" style="color: var(--brand-primary);"></i>
+              </button>
+
               <input type="text" 
                      name="message" 
-                     class="form-control border-subtle" 
-                     placeholder="Type your message (e.g. Can you confirm the site location and timing?)..." 
-                     autocomplete="off" 
-                     required>
-              <button class="btn btn-brand px-4" type="submit">
-                <i class="bi bi-send-fill me-1"></i> Send
+                     id="chat-message-input"
+                     class="form-control rounded-pill border-subtle px-3" 
+                     placeholder="Type a message..." 
+                     autocomplete="off">
+
+              <button class="btn btn-brand rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;" type="submit" title="Send">
+                <i class="bi bi-send-fill"></i>
               </button>
             </div>
           </form>
         </div>
 
       </div>
+    </div>
+  </div>
+</div>
 
+<!-- Full-size Photo Preview Modal -->
+<div class="modal fade" id="chatImageModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-transparent border-0">
+      <div class="modal-body text-center p-0 position-relative">
+        <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 bg-dark rounded-circle p-2" data-bs-dismiss="modal" aria-label="Close"></button>
+        <img id="chatModalImg" src="" alt="Full image" class="img-fluid rounded-3 shadow-lg">
+      </div>
     </div>
   </div>
 </div>
@@ -101,12 +147,74 @@
 
 {% block extra_scripts %}
 <script>
-  // Auto-scroll chat container to bottom on initial load
-  window.addEventListener('DOMContentLoaded', () => {
-    const scroller = document.getElementById('chat-messages-container');
-    if (scroller) {
-      scroller.scrollTop = scroller.scrollHeight;
+  const scroller = document.getElementById('chat-messages-container');
+  let lastCount = scroller ? scroller.querySelectorAll('.wa-msg-row').length : 0;
+
+  function scrollChatBottom() {
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
+  }
+
+  window.addEventListener('DOMContentLoaded', scrollChatBottom);
+
+  // Smart scroll: only scroll to bottom on poll if new messages arrived
+  document.body.addEventListener('htmx:afterSwap', function(evt) {
+    if (evt.detail.target && evt.detail.target.id === 'chat-messages-container') {
+      const newCount = scroller.querySelectorAll('.wa-msg-row').length;
+      if (newCount > lastCount) {
+        scrollChatBottom();
+      }
+      lastCount = newCount;
     }
   });
+
+  function setReply(msgId, senderName, previewText) {
+    document.getElementById('reply_to_id').value = msgId;
+    document.getElementById('reply-preview-sender').innerText = senderName;
+    document.getElementById('reply-preview-text').innerText = previewText || '📷 Photo';
+    const bar = document.getElementById('reply-preview-bar');
+    bar.classList.remove('d-none');
+    bar.classList.add('d-flex');
+    document.getElementById('chat-message-input').focus();
+  }
+
+  function clearReply() {
+    document.getElementById('reply_to_id').value = '';
+    const bar = document.getElementById('reply-preview-bar');
+    bar.classList.add('d-none');
+    bar.classList.remove('d-flex');
+  }
+
+  function insertQuickText(txt) {
+    const inp = document.getElementById('chat-message-input');
+    inp.value = txt;
+    inp.focus();
+  }
+
+  document.getElementById('chat-photo-input')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    document.getElementById('chat-photo-name').innerText = file.name;
+    const reader = new FileReader();
+    reader.onload = function(evt) {
+      document.getElementById('chat-photo-thumb').src = evt.target.result;
+      const bar = document.getElementById('photo-preview-bar');
+      bar.classList.remove('d-none');
+      bar.classList.add('d-flex');
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function clearChatPhoto() {
+    document.getElementById('chat-photo-input').value = '';
+    const bar = document.getElementById('photo-preview-bar');
+    bar.classList.add('d-none');
+    bar.classList.remove('d-flex');
+  }
+
+  function openChatImage(url) {
+    document.getElementById('chatModalImg').src = url;
+    const modal = new bootstrap.Modal(document.getElementById('chatImageModal'));
+    modal.show();
+  }
 </script>
 {% endblock %}

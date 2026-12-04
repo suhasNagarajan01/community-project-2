@@ -18,7 +18,7 @@ def post_job_view(request):
         return redirect('home')
 
     if request.method == 'POST':
-        form = JobPostForm(request.POST)
+        form = JobPostForm(request.POST, request.FILES)
         if form.is_valid():
             job = form.save(commit=False)
             job.contractor = request.user
@@ -145,12 +145,39 @@ def apply_job_view(request, pk):
 
 @login_required
 def contractor_jobs_view(request):
-    """Lists all jobs posted by the logged in contractor."""
+    """Lists active posted jobs and completed job history (with ratings) strictly for the logged in contractor."""
     if not request.user.is_contractor:
         return redirect('worker_dashboard')
 
-    jobs = Job.objects.filter(contractor=request.user).order_by('-created_at')
-    return render(request, 'jobs/contractor_jobs.html', {'jobs': jobs})
+    jobs = list(
+        Job.objects.filter(contractor=request.user)
+        .prefetch_related('applications__worker', 'reviews__reviewer', 'reviews__reviewee')
+        .order_by('-created_at')
+    )
+
+    active_jobs = []
+    history_jobs = []
+    for job in jobs:
+        job.completed_apps = [a for a in job.applications.all() if a.status in ['COMPLETED', 'PAID', 'ACCEPTED']]
+        reviews_by_reviewer = {r.reviewer_id: r for r in job.reviews.all()}
+        job.reviews_list = list(job.reviews.all())
+        job.reviews_given_map = {r.reviewee_id: r for r in job.reviews.all() if r.reviewer_id == request.user.id}
+        job.reviews_received_list = [r for r in job.reviews.all() if r.reviewee_id == request.user.id]
+
+        for app in job.completed_apps:
+            app.contractor_review_given = job.reviews_given_map.get(app.worker_id)
+            app.worker_review_received = reviews_by_reviewer.get(app.worker_id)
+
+        if job.status in ['OPEN', 'IN_PROGRESS']:
+            active_jobs.append(job)
+        else:
+            history_jobs.append(job)
+
+    return render(request, 'jobs/contractor_jobs.html', {
+        'jobs': jobs,
+        'active_jobs': active_jobs,
+        'history_jobs': history_jobs,
+    })
 
 
 @login_required
@@ -256,13 +283,23 @@ def create_review_view(request, job_id, reviewee_id):
     job = get_object_or_404(Job, pk=job_id)
     reviewee = get_object_or_404(User, pk=reviewee_id)
 
-    # Determine reviewer/reviewee role
+    # Determine reviewer/reviewee role and enforce per-person participation on this job
     if request.user == job.contractor and reviewee.is_worker:
         target_role = 'WORKER'
+        participated = JobApplication.objects.filter(
+            job=job, worker=reviewee, status__in=['ACCEPTED', 'COMPLETED', 'PAID']
+        ).exists()
     elif request.user.is_worker and reviewee == job.contractor:
         target_role = 'CONTRACTOR'
+        participated = JobApplication.objects.filter(
+            job=job, worker=request.user, status__in=['ACCEPTED', 'COMPLETED', 'PAID']
+        ).exists()
     else:
         messages.error(request, "Invalid review participants.")
+        return redirect('dashboard_router')
+
+    if not participated:
+        messages.error(request, "You can only review participants who worked together on this job.")
         return redirect('dashboard_router')
 
     # Check if review already exists
@@ -302,26 +339,7 @@ def create_review_view(request, job_id, reviewee_id):
                 overall = (s1 + s2 + s3 + s4) / 4.0
 
             review.overall_rating = round(overall, 2)
-            review.save()
-
-            # Recalculate reviewee average rating
-            all_reviews = Review.objects.filter(reviewee=reviewee)
-            avg_rating = all_reviews.aggregate(Avg('overall_rating'))['overall_rating__avg'] or 5.0
-            avg_rating = round(avg_rating, 2)
-
-            if target_role == 'WORKER':
-                worker_profile = getattr(reviewee, 'worker_profile', None)
-                if worker_profile:
-                    worker_profile.rating = avg_rating
-                    worker_profile.total_ratings_count = all_reviews.count()
-                    worker_profile.save()
-                    worker_profile.recalculate_ranking()
-            else:
-                contractor_profile = getattr(reviewee, 'contractor_profile', None)
-                if contractor_profile:
-                    contractor_profile.rating = avg_rating
-                    contractor_profile.total_ratings_count = all_reviews.count()
-                    contractor_profile.save()
+            review.save()  # Automatically triggers Review.recalculate_reviewee_rating()
 
             Notification.objects.create(
                 recipient=reviewee,

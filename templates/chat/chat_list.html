@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Messages & Chats - RojgarSetu{% endblock %}
+{% block title %}Messages - RojgarSetu{% endblock %}
 
 {% block content %}
 <div class="container py-4">
@@ -10,86 +10,74 @@
 
       <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
-          <div class="d-flex align-items-center gap-2 mb-1">
-            <h2 class="fw-bold mb-0" style="color: var(--text-main);">Chat & Job Discussions</h2>
-            <span class="badge bg-warning text-dark font-monospace" style="font-size: 0.75rem; font-weight: 700;">
-              <i class="bi bi-cone-striped me-1"></i>ADDING SOON
-            </span>
-          </div>
-          <p class="text-muted small mb-0">Direct coordination between workers and employers.</p>
+          <h2 class="fw-bold mb-1" style="color: var(--text-main);">
+            <i class="bi bi-whatsapp text-success me-2"></i>Chats
+          </h2>
+          <p class="text-muted small mb-0">Instant messaging, photo sharing & direct calls with workers and contractors.</p>
         </div>
       </div>
 
-      <!-- Adding Soon Roadmap Alert Box -->
-      <div class="p-3 rounded-4 mb-4" style="background: var(--brand-gradient-subtle); border: 1.5px dashed var(--brand-primary);">
-        <div class="d-flex align-items-start gap-3">
-          <div class="rounded-circle p-2 text-white" style="background: var(--brand-gradient);">
-            <i class="bi bi-stars fs-4"></i>
-          </div>
-          <div>
-            <h6 class="fw-bold mb-1" style="color: var(--brand-primary);">
-              🚀 Real-Time Voice Notes & AI Chat Assistant — Adding Soon (Phase 2)
-            </h6>
-            <p class="small text-muted mb-2" style="line-height: 1.5;">
-              We are actively developing multilingual voice messaging (Kannada, Hindi, Telugu, English) and AI-assisted wage settlement to empower daily wage workers. 
-              Basic text messaging is currently accessible in preview mode.
-            </p>
-            <div class="d-flex flex-wrap gap-2">
-              <span class="badge bg-secondary-subtle text-secondary small">
-                <i class="bi bi-mic me-1"></i>Voice Notes Coming Soon
-              </span>
-              <span class="badge bg-secondary-subtle text-secondary small">
-                <i class="bi bi-robot me-1"></i>AI Wage Assistant
-              </span>
-              <span class="badge bg-secondary-subtle text-secondary small">
-                <i class="bi bi-telephone-outbound me-1"></i>Direct Phone Calling Active
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
+      <!-- WhatsApp-style Search Bar -->
+      <form method="GET" action="{% url 'chat_list' %}" class="search-box-wrap mb-3">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" name="q" value="{{ search_q }}" placeholder="Search chats by name or job title...">
+      </form>
 
       <div class="app-card overflow-hidden">
         <div class="list-group list-group-flush">
           {% for conv in conversations %}
             <a href="{% url 'chat_detail' conv.id %}" class="list-group-item list-group-item-action p-3 d-flex align-items-center gap-3 border-bottom border-subtle" style="background-color: var(--bg-surface);">
-              <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 48px; height: 48px; background: var(--brand-primary-light); color: var(--brand-primary); font-size: 1.15rem; border: 2px solid var(--brand-primary);">
-                {{ conv.other_person.first_name|default:conv.other_person.username|slice:":1"|upper }}
-              </div>
+              {% if conv.other_person.profile_picture %}
+                <img src="{{ conv.other_person.profile_picture.url }}" alt="{{ conv.other_person.username }}" class="rounded-circle object-fit-cover shadow-sm" style="width: 50px; height: 50px; border: 2px solid var(--brand-primary);">
+              {% else %}
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 50px; height: 50px; background: var(--brand-primary-light); color: var(--brand-primary); font-size: 1.15rem; border: 2px solid var(--brand-primary);">
+                  {{ conv.other_person.first_name|default:conv.other_person.username|slice:":1"|upper }}
+                </div>
+              {% endif %}
               
               <div class="flex-grow-1 min-w-0">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                   <h6 class="fw-bold mb-0 text-truncate" style="color: var(--text-main);">
                     {{ conv.other_person.get_full_name|default:conv.other_person.username }}
                   </h6>
-                  <small class="text-muted" style="font-size: 0.70rem;">{{ conv.updated_at|timesince }} ago</small>
+                  <small class="{% if conv.unread_count > 0 %}text-success fw-bold{% else %}text-muted{% endif %}" style="font-size: 0.72rem;">
+                    {% if conv.last_msg %}{{ conv.last_msg.timestamp|date:"h:i A" }}{% else %}{{ conv.updated_at|timesince }} ago{% endif %}
+                  </small>
                 </div>
                 
                 {% if conv.job %}
                   <span class="badge bg-secondary-subtle text-secondary small py-0 px-2 rounded-pill mb-1">
-                    {{ conv.job.title|truncatechars:30 }}
+                    <i class="bi bi-briefcase me-1"></i>{{ conv.job.title|truncatechars:32 }}
                   </span>
                 {% endif %}
 
-                <p class="text-muted small mb-0 text-truncate">
-                  {% with last_msg=conv.messages.last %}
-                    {% if last_msg %}
-                      {{ last_msg.sender.first_name|default:last_msg.sender.username }}: {{ last_msg.message }}
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                  <p class="text-muted small mb-0 text-truncate">
+                    {% if conv.last_msg %}
+                      {% if conv.last_msg.sender == user %}
+                        <i class="bi bi-check2-all {% if conv.last_msg.is_read %}text-primary{% else %}text-muted{% endif %} me-1"></i>
+                      {% endif %}
+                      {% if conv.last_msg.attachment %}
+                        <i class="bi bi-camera-fill me-1"></i>Photo {% if conv.last_msg.message %}{{ conv.last_msg.message }}{% endif %}
+                      {% else %}
+                        {{ conv.last_msg.message }}
+                      {% endif %}
                     {% else %}
-                      Start a conversation...
+                      Tap to start messaging...
                     {% endif %}
-                  {% endwith %}
-                </p>
+                  </p>
+                  {% if conv.unread_count > 0 %}
+                    <span class="badge rounded-pill bg-success">{{ conv.unread_count }}</span>
+                  {% endif %}
+                </div>
               </div>
-
-              <i class="bi bi-chevron-right text-muted"></i>
             </a>
           {% empty %}
             <div class="text-center py-5 text-muted">
               <i class="bi bi-chat-square-dots fs-1 d-block mb-3"></i>
               <h5 class="fw-bold" style="color: var(--text-main);">No conversations yet</h5>
-              <p class="small mb-3">You can initiate chats directly from job cards or worker profiles.</p>
-              <a href="{% url 'dashboard_router' %}" class="btn btn-brand">Explore Platform</a>
+              <p class="small mb-3">Start a chat directly from any worker profile, applicant card, or job posting.</p>
+              <a href="{% url 'dashboard_router' %}" class="btn btn-brand">Go to Home</a>
             </div>
           {% endfor %}
         </div>

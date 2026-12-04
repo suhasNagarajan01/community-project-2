@@ -22,6 +22,7 @@ class DailyWagePlatformTestCase(TestCase):
             skills='Electrician, Plumber',
             expected_daily_wage=Decimal('850.00'),
             rating=Decimal('4.94'),
+            total_ratings_count=10,
             reliability_score=99,
             attendance_score=98,
             completed_jobs_count=10
@@ -182,12 +183,12 @@ class DailyWagePlatformTestCase(TestCase):
 
     def test_theme_toggle_api(self):
         response = self.client.post(reverse('toggle_theme'), {
-            'theme': 'brown',
+            'theme': 'green',
             'mode': 'dark'
         })
         self.assertEqual(response.status_code, 200)
         data = response.json()
-        self.assertEqual(data['theme'], 'brown')
+        self.assertEqual(data['theme'], 'green')
         self.assertEqual(data['mode'], 'dark')
 
     def test_location_analysis_api(self):
@@ -267,6 +268,102 @@ class DailyWagePlatformTestCase(TestCase):
         res = self.client.get(reverse('contractor_job_applicants', args=[self.job.id]))
         self.assertEqual(res.status_code, 200)
 
-        # Review page
+        # Review page (requires valid job participation)
+        JobApplication.objects.create(job=self.job, worker=self.worker_user, status='COMPLETED')
         res = self.client.get(reverse('create_review', args=[self.job.id, self.worker_user.id]))
         self.assertEqual(res.status_code, 200)
+
+    def test_new_profile_na_rating_and_auto_update(self):
+        """New profiles must start with N/A rating (None) and update automatically on review."""
+        new_worker = User.objects.create_user(
+            username='fresh_worker',
+            password='password123',
+            role='WORKER',
+            first_name='Fresh Worker'
+        )
+        wp = WorkerProfile.objects.create(user=new_worker, skills='Painting')
+        self.assertIsNone(wp.rating)
+        self.assertEqual(wp.display_rating, 'N/A')
+        self.assertEqual(wp.total_ratings_count, 0)
+
+        # Simulate hired + completed application and review submission
+        JobApplication.objects.create(job=self.job, worker=new_worker, status='COMPLETED')
+        Review.objects.create(
+            job=self.job,
+            reviewer=self.contractor_user,
+            reviewee=new_worker,
+            target_role='WORKER',
+            punctuality_score=4,
+            work_quality_score=5,
+            communication_score=4,
+            reliability_score=5,
+            overall_rating=Decimal('4.50'),
+            comment='Good job'
+        )
+        wp.refresh_from_db()
+        self.assertEqual(wp.rating, Decimal('4.50'))
+        self.assertEqual(wp.display_rating, '4.50')
+        self.assertEqual(wp.total_ratings_count, 1)
+
+    def test_per_user_database_isolation_and_logout_profile(self):
+        """Verifies per-person DB isolation and saved profile hint after logout."""
+        other_worker = User.objects.create_user(
+            username='other_worker',
+            password='password123',
+            role='WORKER',
+            first_name='Other Worker'
+        )
+        WorkerProfile.objects.create(user=other_worker, skills='Plumber')
+
+        # ramesh_kumar chats with contractor; other_worker must get 404/denied
+        from chat.models import Conversation, ChatMessage
+        conv = Conversation.objects.create(contractor=self.contractor_user, worker=self.worker_user, job=self.job)
+        msg = ChatMessage.objects.create(conversation=conv, sender=self.worker_user, message='Secret message')
+
+        self.client.login(username='other_worker', password='password123')
+        res = self.client.get(reverse('chat_detail', args=[conv.id]), follow=False)
+        self.assertEqual(res.status_code, 302)  # Denied redirect
+
+        # other_worker cannot delete ramesh_kumar's message
+        del_res = self.client.post(reverse('delete_chat_message', args=[msg.id]))
+        self.assertEqual(del_res.status_code, 404)
+        self.assertTrue(ChatMessage.objects.filter(id=msg.id).exists())
+
+        # Unrelated worker cannot review a job they didn't participate in
+        rev_res = self.client.get(reverse('create_review', args=[self.job.id, self.contractor_user.id]), follow=False)
+        self.assertEqual(rev_res.status_code, 302)
+
+        # Logout leaves profile card cookie intact and home shows signed-out profile card
+        self.client.logout()
+        self.client.login(username='ramesh_kumar', password='worker123')
+        logout_res = self.client.get(reverse('logout'), follow=True)
+        self.assertFalse(logout_res.context['user'].is_authenticated)
+        self.assertContains(logout_res, 'Your Profile (Signed Out)')
+        self.assertContains(logout_res, 'Ramesh Kumar')
+
+    def test_navigation_and_whatsapp_chat_features(self):
+        """Verifies bottom bar has Home centered, no Profile tab, and WhatsApp chat works."""
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        self.client.login(username='ramesh_kumar', password='worker123')
+        res = self.client.get(reverse('worker_dashboard'))
+        html = res.content.decode('utf-8')
+        # Bottom nav must have nav-item-center for Home and NOT Profile link inside mobile-bottom-nav
+        nav_start = html.find('<nav class="mobile-bottom-nav')
+        nav_end = html.find('</nav>', nav_start)
+        bottom_nav_html = html[nav_start:nav_end]
+        self.assertIn('nav-item-center', bottom_nav_html)
+        self.assertIn('Home', bottom_nav_html)
+        self.assertNotIn('<span>Profile</span>', bottom_nav_html)
+        self.assertIn('Logout', html)
+
+        # Test photo upload in WhatsApp chat
+        from chat.models import Conversation, ChatMessage
+        conv = Conversation.objects.create(contractor=self.contractor_user, worker=self.worker_user, job=self.job)
+        fake_img = SimpleUploadedFile('site.png', b'\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x06\x00\x00\x00\x1f\x15c4\x00\x00\x00\nIDATx\x9cc\x00\x01\x00\x00\x05\x00\x01\r\n-\xb4\x00\x00\x00\x00IEND\xaeB`\x82', content_type='image/png')
+        chat_res = self.client.post(reverse('chat_detail', args=[conv.id]), {
+            'message': 'Here is the site photo',
+            'attachment': fake_img
+        }, follow=True)
+        self.assertEqual(chat_res.status_code, 200)
+        self.assertEqual(ChatMessage.objects.filter(conversation=conv).count(), 1)
+        self.assertTrue(bool(ChatMessage.objects.get(conversation=conv).attachment))

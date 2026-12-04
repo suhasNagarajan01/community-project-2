@@ -225,11 +225,38 @@ def worker_wallet_view(request):
 
 @login_required
 def worker_applications_view(request):
-    """Displays active and completed job applications for the logged in worker."""
+    """Displays active jobs and completed job history (with ratings) strictly for the logged in worker."""
     if not request.user.is_worker:
         return redirect('contractor_dashboard')
 
-    applications = JobApplication.objects.filter(worker=request.user).select_related('job', 'job__contractor').order_by('-applied_at')
+    from jobs.models import Review
+    applications = list(
+        JobApplication.objects.filter(worker=request.user)
+        .select_related('job', 'job__contractor', 'job__contractor__contractor_profile')
+        .order_by('-applied_at')
+    )
+
+    # Map reviews given and received per job for this worker
+    job_ids = [app.job_id for app in applications]
+    reviews_given_map = {
+        r.job_id: r for r in Review.objects.filter(job_id__in=job_ids, reviewer=request.user)
+    }
+    reviews_received_map = {
+        r.job_id: r for r in Review.objects.filter(job_id__in=job_ids, reviewee=request.user).select_related('reviewer')
+    }
+
+    active_applications = []
+    history_applications = []
+    for app in applications:
+        app.review_given = reviews_given_map.get(app.job_id)
+        app.review_received = reviews_received_map.get(app.job_id)
+        if app.status in ['APPLIED', 'ACCEPTED']:
+            active_applications.append(app)
+        else:
+            history_applications.append(app)
+
     return render(request, 'dashboard/worker_applications.html', {
-        'applications': applications
+        'applications': applications,
+        'active_applications': active_applications,
+        'history_applications': history_applications,
     })

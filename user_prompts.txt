@@ -1,0 +1,62 @@
+================================================================================
+ROJGARSETU / COMMUNITY PROJECT WORK - USER PROMPTS LOG
+All user requests recorded in chronological order
+================================================================================
+
+[PROMPT 1]
+Timestamp: 2026-11-20 22:21:47 IST (16:51:47 UTC)
+Request:
+read README_Project_Architecture ,Daily_Wage_Platform_PRD and build me the app as per that  , all instRUXTIONS HAVE been written into these two , follow gree n ,whitee theme for web application ,or brown ,beige ?
+
+--------------------------------------------------------------------------------
+
+[PROMPT 2]
+Timestamp: 2026-11-20 22:50:10 IST (17:20:10 UTC)
+Request:
+i appreciate your work and might as well keep that , but i had one does this contatins just hte login demos or you fully built the app >
+
+--------------------------------------------------------------------------------
+
+[PROMPT 3]
+Timestamp: 2026-11-20 22:54:01 IST (17:24:01 UTC)
+Request:
+okay make a new folder and based on the full  app you created get me jus the logins theme add static data for home ,and wallets like simple htmls and not dynamic since we commtied 10% progress for our project today tommorows is the demo so we nedd to show mainly logind and sturcture of app as demo , add everything in a folder as oer this prompt
+
+--------------------------------------------------------------------------------
+
+[PROMPT 4]
+Timestamp: 2026-11-23 23:06:05 IST (17:36:05 UTC)
+Request:
+i restored original proejct now and your task is now to remove the sample postings on login and replace wiht scrolling animated  testimonials section, then jsut keep loigns fro both when user clicks on this theat shoukd hold demo preset , test for the dmeo by yourslef to check for vulnearbility ,
+
+--------------------------------------------------------------------------------
+
+[PROMPT 5]
+Timestamp: 2026-11-23 23:32:07 IST (18:02:07 UTC)
+Request:
+for chat feature add a adding soon feature  and for the earth theme , the dark mode covers up the text colour ; as dark and i cant see the text itself make sure to fix that , also implement somwya so that when the user puts the locatioon the location is analysed and the nearby n-km radius is considered for finding workers nearby ; the n km reaidys is set by the user m as this chages the  match timings for job uplaods , the neabry workers are imformed first  , the application however stays there for all
+
+--------------------------------------------------------------------------------
+
+[PROMPT 6]
+Timestamp: 2026-11-23 23:47:07 IST (18:17:07 UTC)
+Request:
+try the remaining parts
+
+--------------------------------------------------------------------------------
+
+[PROMPT 7]
+Timestamp: 2026-11-24 01:16:56 IST (19:46:56 UTC)
+Request:
+i deployed this to render what file names shiudl be gicen instea dof just indexhmtl,attahibg a screenshot
+
+--------------------------------------------------------------------------------
+
+[PROMPT 8]
+Timestamp: 2026-11-26 21:19:16 IST (15:49:16 UTC)
+Request:
+get me all the prompts i made into a text file
+
+================================================================================
+END OF FILE
+================================================================================

@@ -8,8 +8,7 @@ class User(AbstractUser):
         ('ADMIN', 'Administrator'),
     )
     THEME_CHOICES = (
-        ('green', 'Emerald & Crisp White (Default)'),
-        ('brown', 'Warm Earth & Soft Beige'),
+        ('green', 'Emerald & Crisp White'),
     )
     COLOR_MODE_CHOICES = (
         ('light', 'Light Mode'),
@@ -51,13 +50,19 @@ class WorkerProfile(models.Model):
     bio = models.TextField(blank=True, default="Experienced and reliable worker available for daily assignments.")
     availability_status = models.CharField(max_length=20, choices=AVAILABILITY_CHOICES, default='AVAILABLE')
     
-    # Reputation & ranking metrics
-    rating = models.DecimalField(max_digits=3, decimal_places=2, default=4.85)
-    total_ratings_count = models.PositiveIntegerField(default=12)
-    reliability_score = models.IntegerField(default=96, help_text="Score 0-100")
-    attendance_score = models.IntegerField(default=98, help_text="Score 0-100")
-    completed_jobs_count = models.PositiveIntegerField(default=24)
-    ranking_score = models.FloatField(default=92.5)
+    # Reputation & ranking metrics (new profiles start with no rating -> N/A)
+    rating = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True, default=None)
+    total_ratings_count = models.PositiveIntegerField(default=0)
+    reliability_score = models.IntegerField(default=100, help_text="Score 0-100")
+    attendance_score = models.IntegerField(default=100, help_text="Score 0-100")
+    completed_jobs_count = models.PositiveIntegerField(default=0)
+    ranking_score = models.FloatField(default=0.0)
+
+    @property
+    def display_rating(self):
+        if self.rating is not None and self.total_ratings_count > 0:
+            return f"{self.rating:.2f}"
+        return "N/A"
 
     def skill_list(self):
         return [s.strip() for s in self.skills.split(',') if s.strip()]
@@ -67,7 +72,7 @@ class WorkerProfile(models.Model):
 
     def recalculate_ranking(self):
         # Ranking formula factoring rating (40%), reliability (30%), attendance (20%), completed jobs (10%)
-        rating_pct = (float(self.rating) / 5.0) * 100.0
+        rating_pct = (float(self.rating) / 5.0) * 100.0 if self.rating is not None else 0.0
         score = (rating_pct * 0.40) + (self.reliability_score * 0.30) + (self.attendance_score * 0.20) + (min(self.completed_jobs_count, 50) * 0.20)
         self.ranking_score = round(score, 2)
         self.save(update_fields=['ranking_score'])
@@ -92,10 +97,16 @@ class ContractorProfile(models.Model):
             ('Small Enterprise', 'Small Enterprise'),
         ]
     )
-    rating = models.DecimalField(max_digits=3, decimal_places=2, default=4.90)
-    total_ratings_count = models.PositiveIntegerField(default=18)
+    rating = models.DecimalField(max_digits=3, decimal_places=2, null=True, blank=True, default=None)
+    total_ratings_count = models.PositiveIntegerField(default=0)
     is_verified = models.BooleanField(default=True)
     address = models.TextField(blank=True)
+
+    @property
+    def display_rating(self):
+        if self.rating is not None and self.total_ratings_count > 0:
+            return f"{self.rating:.2f}"
+        return "N/A"
 
     def __str__(self):
         return f"Contractor: {self.company_name or self.user.get_full_name() or self.user.username}"

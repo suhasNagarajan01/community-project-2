@@ -50,6 +50,7 @@ class Job(models.Model):
     
     contact_phone = models.CharField(max_length=15)
     contact_person = models.CharField(max_length=100, blank=True)
+    site_photo = models.ImageField(upload_to='job_photos/', blank=True, null=True, help_text="Optional photo of work site or task")
     
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='OPEN')
     start_date = models.DateField(default=timezone.now)
@@ -136,6 +137,30 @@ class Review(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        self.recalculate_reviewee_rating()
+
+    def recalculate_reviewee_rating(self):
+        from django.db.models import Avg
+        all_reviews = Review.objects.filter(reviewee=self.reviewee)
+        count = all_reviews.count()
+        avg = all_reviews.aggregate(Avg('overall_rating'))['overall_rating__avg']
+
+        if self.target_role == 'WORKER':
+            wp = getattr(self.reviewee, 'worker_profile', None)
+            if wp:
+                wp.rating = round(avg, 2) if avg is not None else None
+                wp.total_ratings_count = count
+                wp.save(update_fields=['rating', 'total_ratings_count'])
+                wp.recalculate_ranking()
+        elif self.target_role == 'CONTRACTOR':
+            cp = getattr(self.reviewee, 'contractor_profile', None)
+            if cp:
+                cp.rating = round(avg, 2) if avg is not None else None
+                cp.total_ratings_count = count
+                cp.save(update_fields=['rating', 'total_ratings_count'])
 
     def __str__(self):
         return f"Review by {self.reviewer} for {self.reviewee} ({self.overall_rating}★)"

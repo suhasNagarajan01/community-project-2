@@ -8,7 +8,7 @@ class JobPostForm(forms.ModelForm):
             'title', 'category', 'description', 'required_skill',
             'city', 'location', 'radius_km', 'priority_window_minutes',
             'pay_offered', 'pay_type',
-            'duration', 'workers_required', 'contact_phone', 'contact_person', 'start_date'
+            'duration', 'workers_required', 'contact_phone', 'contact_person', 'start_date', 'site_photo'
         ]
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. Need 2 Painters for 2BHK Apartment'}),
@@ -37,6 +37,7 @@ class JobPostForm(forms.ModelForm):
             'contact_phone': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'e.g. 9876543210'}),
             'contact_person': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Site supervisor or employer name'}),
             'start_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+            'site_photo': forms.ClearableFileInput(attrs={'class': 'form-control', 'accept': 'image/*'}),
         }
 
 

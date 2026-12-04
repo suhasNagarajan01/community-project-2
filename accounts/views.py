@@ -1,3 +1,5 @@
+import json
+import os
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
@@ -8,6 +10,9 @@ from .models import User, WorkerProfile, ContractorProfile
 from .forms import WorkerRegistrationForm, ContractorRegistrationForm
 from jobs.models import Job, JobApplication, Review
 
+ALLOWED_IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
+MAX_IMAGE_SIZE = 5 * 1024 * 1024  # 5 MB
+
 def home_view(request):
     """Landing portal with worker vs contractor choice, platform statistics, and top jobs."""
     if request.user.is_authenticated:
@@ -15,6 +20,11 @@ def home_view(request):
             return redirect('worker_dashboard')
         elif request.user.is_contractor:
             return redirect('contractor_dashboard')
+
+    if request.GET.get('clear_profile') == '1':
+        resp = redirect('home')
+        resp.delete_cookie('rojgarsetu_last_profile')
+        return resp
 
     recent_jobs = Job.objects.filter(status='OPEN')[:6]
     stats = {
@@ -104,16 +114,39 @@ def register_view(request):
 
 
 def logout_view(request):
+    """Logs out cleanly while remembering non-sensitive profile display card so profile remains visible."""
+    profile_hint = None
+    if request.user.is_authenticated:
+        u = request.user
+        profile_hint = {
+            'username': u.username,
+            'full_name': u.get_full_name() or u.username,
+            'role': u.role,
+            'role_display': u.get_role_display(),
+            'locality': u.locality or u.city,
+            'initial': (u.first_name or u.username)[:1].upper(),
+            'photo_url': u.profile_picture.url if u.profile_picture else '',
+        }
+
     logout(request)
-    messages.info(request, "You have been logged out successfully.")
-    return redirect('home')
+    messages.info(request, "You have been logged out securely. Your profile card remains below for quick sign-in.")
+    response = redirect('home')
+    if profile_hint:
+        response.set_signed_cookie(
+            'rojgarsetu_last_profile',
+            json.dumps(profile_hint),
+            max_age=7 * 24 * 3600,
+            httponly=True,
+            samesite='Lax'
+        )
+    return response
 
 
 @login_required
 def profile_view(request, user_id=None):
-    """Displays detailed user profile for worker or contractor."""
+    """Displays user profile strictly respecting per-person data access."""
     target_user = get_object_or_404(User, pk=user_id) if user_id else request.user
-    reviews_received = target_user.reviews_received.all().order_by('-created_at')
+    reviews_received = target_user.reviews_received.select_related('reviewer', 'job').all().order_by('-created_at')
 
     worker_profile = getattr(target_user, 'worker_profile', None)
     contractor_profile = getattr(target_user, 'contractor_profile', None)
@@ -129,15 +162,31 @@ def profile_view(request, user_id=None):
 
 @login_required
 def profile_edit_view(request):
-    """Allows workers and contractors to update bio, phone, locality, skills, and daily wage."""
+    """Allows workers and contractors to update photo, bio, phone, locality, skills, and daily wage."""
     user = request.user
     worker_profile = getattr(user, 'worker_profile', None)
     contractor_profile = getattr(user, 'contractor_profile', None)
 
     if request.method == 'POST':
-        user.first_name = request.POST.get('first_name', user.first_name)
-        user.phone_number = request.POST.get('phone_number', user.phone_number)
-        user.locality = request.POST.get('locality', user.locality)
+        user.first_name = request.POST.get('first_name', user.first_name).strip()
+        user.phone_number = request.POST.get('phone_number', user.phone_number).strip()
+        user.locality = request.POST.get('locality', user.locality).strip()
+
+        if request.POST.get('remove_photo') == '1' and user.profile_picture:
+            user.profile_picture.delete(save=False)
+            user.profile_picture = None
+
+        uploaded_photo = request.FILES.get('profile_picture')
+        if uploaded_photo:
+            ext = os.path.splitext(uploaded_photo.name)[1].lower()
+            if ext not in ALLOWED_IMAGE_EXTS:
+                messages.error(request, "Unsupported image format. Please upload JPG, PNG, or WEBP.")
+                return redirect('profile_edit')
+            if uploaded_photo.size > MAX_IMAGE_SIZE:
+                messages.error(request, "Photo size must be under 5 MB.")
+                return redirect('profile_edit')
+            user.profile_picture = uploaded_photo
+
         user.save()
 
         if user.is_worker and worker_profile:
@@ -165,18 +214,16 @@ def profile_edit_view(request):
 
 @login_required
 def settings_view(request):
-    """Settings page for appearance theme, dark mode, language, and account info."""
+    """Settings page for appearance mode, language, and account info."""
     return render(request, 'accounts/settings.html')
 
 
 @require_POST
 def toggle_theme_api(request):
-    """API endpoint to switch between green (Emerald/White) and brown (Warm Earth/Beige) & dark mode."""
-    theme = request.POST.get('theme', 'green')
+    """API endpoint for dark/light mode using our single Emerald Green & White theme."""
+    theme = 'green'  # Single unified theme decided
     mode = request.POST.get('mode', 'light')
 
-    if theme not in ['green', 'brown']:
-        theme = 'green'
     if mode not in ['light', 'dark']:
         mode = 'light'
 

@@ -174,14 +174,26 @@
     }
   }
 
-  // Check URL query parameter ?role=contractor
+  // Check URL query parameter ?role=contractor or ?username=...
   document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('role') === 'CONTRACTOR' || urlParams.get('role') === 'contractor') {
+    const roleParam = urlParams.get('role');
+    const userParam = urlParams.get('username');
+
+    if (roleParam === 'CONTRACTOR' || roleParam === 'contractor') {
       const cTab = document.getElementById('contractor-tab');
-      if (cTab) {
-        cTab.click();
+      if (cTab) cTab.click();
+      if (userParam) {
+        const cu = document.getElementById('contractor_username');
+        const cp = document.getElementById('contractor_password');
+        if (cu) cu.value = userParam;
+        if (cp && userParam !== 'buildwell_infra') cp.value = '';
       }
+    } else if (userParam) {
+      const wu = document.getElementById('worker_username');
+      const wp = document.getElementById('worker_password');
+      if (wu) wu.value = userParam;
+      if (wp && userParam !== 'ramesh_kumar') wp.value = '';
     }
   });
 </script>

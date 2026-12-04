@@ -1,11 +1,39 @@
-<div class="d-flex mb-3 {% if message.sender == user %}justify-content-end{% else %}justify-content-start{% endif %}">
-  <div class="p-3 rounded-4 shadow-sm" style="max-width: 75%; {% if message.sender == user %}background: var(--brand-gradient); color: #ffffff; border-bottom-right-radius: 4px;{% else %}background-color: var(--bg-surface); color: var(--text-main); border: 1px solid var(--border-subtle); border-bottom-left-radius: 4px;{% endif %}">
-    <div class="small mb-1 fw-bold opacity-75" style="font-size: 0.70rem;">
-      {{ message.sender.first_name|default:message.sender.username }}
-    </div>
-    <div style="line-height: 1.45;">{{ message.message }}</div>
-    <div class="text-end mt-1 opacity-75" style="font-size: 0.65rem;">
-      {{ message.timestamp|date:"h:i A" }}
+<div class="d-flex mb-2 wa-msg-row {% if message.sender == user %}justify-content-end{% else %}justify-content-start{% endif %}">
+  <div class="p-2 px-3 shadow-sm position-relative {% if message.sender == user %}wa-bubble-sent{% else %}wa-bubble-recv{% endif %}" style="max-width: 78%;">
+    
+    {% if message.reply_to %}
+      <div class="wa-reply-quote">
+        <strong class="d-block" style="color: var(--brand-primary);">{{ message.reply_to.sender.first_name|default:message.reply_to.sender.username }}</strong>
+        <span class="opacity-75">{{ message.reply_to.message|default:"📷 Photo"|truncatechars:60 }}</span>
+      </div>
+    {% endif %}
+
+    {% if message.attachment %}
+      <div class="mb-2 mt-1">
+        <img src="{{ message.attachment.url }}" alt="Shared photo" class="img-fluid rounded-3 cursor-pointer" style="max-height: 240px; cursor: pointer;" onclick="openChatImage('{{ message.attachment.url }}')">
+      </div>
+    {% endif %}
+
+    {% if message.message %}
+      <div style="line-height: 1.45; word-break: break-word;">{{ message.message }}</div>
+    {% endif %}
+
+    <div class="d-flex align-items-center justify-content-end gap-2 mt-1 opacity-75" style="font-size: 0.65rem;">
+      <button type="button" class="btn btn-link p-0 text-decoration-none text-reset opacity-75" style="font-size: 0.65rem;" onclick="setReply('{{ message.id }}', '{{ message.sender.first_name|default:message.sender.username|escapejs }}', '{{ message.message|default:"📷 Photo"|escapejs }}')" title="Reply">
+        <i class="bi bi-reply-fill"></i>
+      </button>
+      {% if message.sender == user %}
+        <form method="POST" action="{% url 'delete_chat_message' message.id %}" class="d-inline" hx-post="{% url 'delete_chat_message' message.id %}" hx-target="#chat-messages-container" hx-swap="innerHTML">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-link p-0 text-decoration-none text-danger opacity-75" style="font-size: 0.65rem;" title="Delete message">
+            <i class="bi bi-trash"></i>
+          </button>
+        </form>
+      {% endif %}
+      <span>{{ message.timestamp|date:"h:i A" }}</span>
+      {% if message.sender == user %}
+        <i class="bi bi-check2-all {% if message.is_read %}text-primary{% endif %}" style="font-size: 0.85rem;" title="{% if message.is_read %}Read{% else %}Delivered{% endif %}"></i>
+      {% endif %}
     </div>
   </div>
 </div>

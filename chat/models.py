@@ -24,7 +24,9 @@ class Conversation(models.Model):
 class ChatMessage(models.Model):
     conversation = models.ForeignKey(Conversation, on_delete=models.CASCADE, related_name='messages')
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='sent_messages')
-    message = models.TextField()
+    message = models.TextField(blank=True)
+    attachment = models.ImageField(upload_to='chat_photos/', blank=True, null=True)
+    reply_to = models.ForeignKey('self', null=True, blank=True, on_delete=models.SET_NULL, related_name='replies')
     is_read = models.BooleanField(default=False)
     timestamp = models.DateTimeField(auto_now_add=True)
 
@@ -32,4 +34,5 @@ class ChatMessage(models.Model):
         ordering = ['timestamp']
 
     def __str__(self):
-        return f"{self.sender.username}: {self.message[:30]}"
+        preview = self.message[:30] if self.message else "[Photo]"
+        return f"{self.sender.username}: {preview}"
