@@ -19,7 +19,11 @@
           </div>
         </div>
 
+<<<<<<< HEAD
         <form method="POST" action="{% url 'post_job' %}" enctype="multipart/form-data">
+=======
+        <form method="POST" action="{% url 'post_job' %}">
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
           {% csrf_token %}
 
           <div class="mb-3">
@@ -62,7 +66,10 @@
             <div class="col-md-6">
               <label class="form-label fw-semibold small">Site Address / Locality *</label>
               {{ form.location }}
+<<<<<<< HEAD
               <div class="form-text small">e.g. Indiranagar, Koramangala, Whitefield, HSR Layout</div>
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             </div>
             <div class="col-md-6">
               <label class="form-label fw-semibold small">City *</label>
@@ -70,6 +77,7 @@
             </div>
           </div>
 
+<<<<<<< HEAD
           <!-- Dynamic Proximity Radius & Match Timing Configuration -->
           <div class="p-3 rounded-3 mb-3" style="background: var(--brand-gradient-subtle); border: 1.5px solid var(--border-subtle);">
             <div class="d-flex align-items-center justify-content-between mb-2">
@@ -120,6 +128,8 @@
             </div>
           </div>
 
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
           <div class="row g-3 mb-3">
             <div class="col-md-4">
               <label class="form-label fw-semibold small">Number of Workers Required *</label>
@@ -135,7 +145,11 @@
             </div>
           </div>
 
+<<<<<<< HEAD
           <div class="row g-3 mb-3">
+=======
+          <div class="row g-3 mb-4">
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             <div class="col-md-6">
               <label class="form-label fw-semibold small">Contact Phone Number *</label>
               {{ form.contact_phone }}
@@ -146,12 +160,15 @@
             </div>
           </div>
 
+<<<<<<< HEAD
           <div class="mb-4">
             <label class="form-label fw-semibold small"><i class="bi bi-camera-fill me-1" style="color: var(--brand-primary);"></i>Work Site Photo (Optional)</label>
             {{ form.site_photo }}
             <div class="form-text small">Upload a photo of the site or task so workers know exact site conditions before applying.</div>
           </div>
 
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
           <div class="d-flex justify-content-end gap-3 pt-3 border-top border-subtle">
             <a href="{% url 'contractor_dashboard' %}" class="btn btn-outline-secondary">Cancel</a>
             <button type="submit" class="btn btn-brand px-4 py-2">
@@ -165,6 +182,7 @@
   </div>
 </div>
 {% endblock %}
+<<<<<<< HEAD
 
 {% block extra_scripts %}
 <script>
@@ -246,3 +264,5 @@
   })();
 </script>
 {% endblock %}
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10

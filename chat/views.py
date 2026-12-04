@@ -1,14 +1,21 @@
+<<<<<<< HEAD
 import os
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db.models import Q
+<<<<<<< HEAD
 from django.views.decorators.http import require_POST
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 from .models import Conversation, ChatMessage
 from accounts.models import User
 from jobs.models import Job
 from notifications.models import Notification
 
+<<<<<<< HEAD
 ALLOWED_CHAT_EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
 MAX_CHAT_IMAGE_SIZE = 5 * 1024 * 1024  # 5 MB
 
@@ -50,12 +57,28 @@ def chat_list_view(request):
         'conversations': filtered,
         'search_q': search_q,
         'quick_contacts': quick_contacts,
+=======
+@login_required
+def chat_list_view(request):
+    """Lists all active chat conversations for the logged in user."""
+    user = request.user
+    conversations = Conversation.objects.filter(
+        Q(contractor=user) | Q(worker=user)
+    ).select_related('contractor', 'worker', 'job').order_by('-updated_at')
+
+    return render(request, 'chat/chat_list.html', {
+        'conversations': conversations
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     })
 
 
 @login_required
 def chat_detail_view(request, conversation_id):
+<<<<<<< HEAD
     """WhatsApp-style chat room supporting text, photo attachments, replies, read receipts, and live polling."""
+=======
+    """Chat room between Contractor and Worker with HTMX live message exchange."""
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     user = request.user
     conversation = get_object_or_404(
         Conversation.objects.select_related('contractor', 'worker', 'job'),
@@ -66,13 +89,18 @@ def chat_detail_view(request, conversation_id):
         messages.error(request, "Access denied to this conversation.")
         return redirect('chat_list')
 
+<<<<<<< HEAD
     # Mark received unread messages as read (blue double-ticks)
+=======
+    # Mark received unread messages as read
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     conversation.messages.filter(~Q(sender=user), is_read=False).update(is_read=True)
 
     other_user = conversation.worker if user == conversation.contractor else conversation.contractor
 
     if request.method == 'POST':
         text = request.POST.get('message', '').strip()
+<<<<<<< HEAD
         attachment = request.FILES.get('attachment')
         reply_to_id = request.POST.get('reply_to_id', '').strip()
         reply_to_obj = None
@@ -101,6 +129,21 @@ def chat_detail_view(request, conversation_id):
                 recipient=other_user,
                 title=f"Message from {user.get_full_name() or user.username}",
                 message=notif_preview,
+=======
+        if text:
+            new_msg = ChatMessage.objects.create(
+                conversation=conversation,
+                sender=user,
+                message=text
+            )
+            conversation.save() # triggers updated_at auto_now
+
+            # Notification to recipient
+            Notification.objects.create(
+                recipient=other_user,
+                title=f"Message from {user.get_full_name() or user.username}",
+                message=text[:80],
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
                 notification_type='CHAT_MESSAGE',
                 link=f"/chat/{conversation.id}/"
             )
@@ -110,7 +153,11 @@ def chat_detail_view(request, conversation_id):
 
         return redirect('chat_detail', conversation_id=conversation.id)
 
+<<<<<<< HEAD
     chat_messages = conversation.messages.select_related('sender', 'reply_to', 'reply_to__sender').all()
+=======
+    chat_messages = conversation.messages.select_related('sender').all()
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 
     if request.headers.get('HX-Request') and request.GET.get('poll') == 'true':
         return render(request, 'chat/partials/message_stream.html', {
@@ -126,6 +173,7 @@ def chat_detail_view(request, conversation_id):
 
 
 @login_required
+<<<<<<< HEAD
 @require_POST
 def delete_message_view(request, message_id):
     """Allows a user to delete only their own sent message."""
@@ -149,6 +197,12 @@ def start_chat_view(request, other_user_id, job_id=None):
         messages.warning(request, "You cannot start a chat with yourself.")
         return redirect('chat_list')
 
+=======
+def start_chat_view(request, other_user_id, job_id=None):
+    """Initiates or resumes a chat between a contractor and a worker."""
+    user = request.user
+    other_user = get_object_or_404(User, pk=other_user_id)
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     job = get_object_or_404(Job, pk=job_id) if job_id else None
 
     if user.is_contractor:

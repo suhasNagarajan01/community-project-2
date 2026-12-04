@@ -3,26 +3,41 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
 from django.db.models import Avg
+<<<<<<< HEAD
 from django.http import JsonResponse
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 from .models import Job, JobApplication, Review, WalletTransaction
 from .forms import JobPostForm, ReviewForm
 from accounts.models import User, WorkerProfile, ContractorProfile
 from notifications.models import Notification
+<<<<<<< HEAD
 from .utils import analyze_location_for_workers, calculate_distance_between, extract_locality_key
 
 @login_required
 def post_job_view(request):
     """Allows contractors to post daily wage opportunities with N-km proximity analysis."""
+=======
+
+@login_required
+def post_job_view(request):
+    """Allows contractors to post daily wage opportunities."""
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     if not request.user.is_contractor and not request.user.is_staff:
         messages.error(request, "Only contractor accounts can post jobs.")
         return redirect('home')
 
     if request.method == 'POST':
+<<<<<<< HEAD
         form = JobPostForm(request.POST, request.FILES)
+=======
+        form = JobPostForm(request.POST)
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         if form.is_valid():
             job = form.save(commit=False)
             job.contractor = request.user
             job.save()
+<<<<<<< HEAD
 
             # Analyze location & dispatch priority alerts to nearby workers within radius_km
             analysis = analyze_location_for_workers(job.location, job.radius_km, job.required_skill)
@@ -43,6 +58,9 @@ def post_job_view(request):
                 request,
                 f"Job '{job.title}' posted! {len(nearby_workers)} nearby worker(s) within {job.radius_km} km have been alerted first ({match_timing}-min priority window). The application remains open platform-wide for all workers."
             )
+=======
+            messages.success(request, f"Job '{job.title}' posted successfully and is now visible to nearby workers!")
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             return redirect('contractor_jobs')
     else:
         form = JobPostForm()
@@ -50,6 +68,7 @@ def post_job_view(request):
     return render(request, 'jobs/post_job.html', {'form': form})
 
 
+<<<<<<< HEAD
 def analyze_location_api(request):
     """
     Live HTMX/Fetch API endpoint to analyze job site location against nearby workers
@@ -79,6 +98,8 @@ def analyze_location_api(request):
     })
 
 
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 def job_detail_view(request, pk):
     """Detailed view of an individual job posting."""
     job = get_object_or_404(Job, pk=pk)
@@ -145,6 +166,7 @@ def apply_job_view(request, pk):
 
 @login_required
 def contractor_jobs_view(request):
+<<<<<<< HEAD
     """Lists active posted jobs and completed job history (with ratings) strictly for the logged in contractor."""
     if not request.user.is_contractor:
         return redirect('worker_dashboard')
@@ -178,6 +200,14 @@ def contractor_jobs_view(request):
         'active_jobs': active_jobs,
         'history_jobs': history_jobs,
     })
+=======
+    """Lists all jobs posted by the logged in contractor."""
+    if not request.user.is_contractor:
+        return redirect('worker_dashboard')
+
+    jobs = Job.objects.filter(contractor=request.user).order_by('-created_at')
+    return render(request, 'jobs/contractor_jobs.html', {'jobs': jobs})
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 
 
 @login_required
@@ -201,6 +231,7 @@ def update_application_status(request, app_id, action):
     worker = app.worker
 
     if action == 'accept':
+<<<<<<< HEAD
         if app.status == 'ACCEPTED':
             messages.info(request, f"{worker.get_full_name() or worker.username} has already been hired for this assignment.")
             return redirect('contractor_job_applicants', pk=job.id)
@@ -214,6 +245,14 @@ def update_application_status(request, app_id, action):
         if job.workers_hired >= job.workers_required:
             job.status = 'IN_PROGRESS'
         job.save(update_fields=['workers_hired', 'status'])
+=======
+        app.status = 'ACCEPTED'
+        app.save()
+        job.workers_hired += 1
+        if job.workers_hired >= job.workers_required:
+            job.status = 'IN_PROGRESS'
+        job.save()
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 
         Notification.objects.create(
             recipient=worker,
@@ -226,6 +265,7 @@ def update_application_status(request, app_id, action):
 
     elif action == 'reject':
         app.status = 'REJECTED'
+<<<<<<< HEAD
         app.save(update_fields=['status'])
         messages.info(request, f"Application for {worker.get_full_name() or worker.username} marked as not selected.")
 
@@ -241,15 +281,31 @@ def update_application_status(request, app_id, action):
 
         app.status = 'COMPLETED'
         app.save(update_fields=['status'])
+=======
+        app.save()
+        messages.info(request, f"Application for {worker.get_full_name() or worker.username} marked as not selected.")
+
+    elif action == 'complete':
+        # Work completed: credit worker's wallet with wage!
+        app.status = 'COMPLETED'
+        app.save()
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 
         # Update worker profile completed count
         worker_profile = getattr(worker, 'worker_profile', None)
         if worker_profile:
             worker_profile.completed_jobs_count += 1
+<<<<<<< HEAD
             worker_profile.save(update_fields=['completed_jobs_count'])
             worker_profile.recalculate_ranking()
 
         # Create wallet earning record with idempotency check
+=======
+            worker_profile.save()
+            worker_profile.recalculate_ranking()
+
+        # Create wallet earning record
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         WalletTransaction.objects.create(
             worker=worker,
             job=job,
@@ -283,6 +339,7 @@ def create_review_view(request, job_id, reviewee_id):
     job = get_object_or_404(Job, pk=job_id)
     reviewee = get_object_or_404(User, pk=reviewee_id)
 
+<<<<<<< HEAD
     # Determine reviewer/reviewee role and enforce per-person participation on this job
     if request.user == job.contractor and reviewee.is_worker:
         target_role = 'WORKER'
@@ -294,14 +351,24 @@ def create_review_view(request, job_id, reviewee_id):
         participated = JobApplication.objects.filter(
             job=job, worker=request.user, status__in=['ACCEPTED', 'COMPLETED', 'PAID']
         ).exists()
+=======
+    # Determine reviewer/reviewee role
+    if request.user == job.contractor and reviewee.is_worker:
+        target_role = 'WORKER'
+    elif request.user.is_worker and reviewee == job.contractor:
+        target_role = 'CONTRACTOR'
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     else:
         messages.error(request, "Invalid review participants.")
         return redirect('dashboard_router')
 
+<<<<<<< HEAD
     if not participated:
         messages.error(request, "You can only review participants who worked together on this job.")
         return redirect('dashboard_router')
 
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     # Check if review already exists
     existing_review = Review.objects.filter(job=job, reviewer=request.user, reviewee=reviewee).first()
     if existing_review:
@@ -339,7 +406,30 @@ def create_review_view(request, job_id, reviewee_id):
                 overall = (s1 + s2 + s3 + s4) / 4.0
 
             review.overall_rating = round(overall, 2)
+<<<<<<< HEAD
             review.save()  # Automatically triggers Review.recalculate_reviewee_rating()
+=======
+            review.save()
+
+            # Recalculate reviewee average rating
+            all_reviews = Review.objects.filter(reviewee=reviewee)
+            avg_rating = all_reviews.aggregate(Avg('overall_rating'))['overall_rating__avg'] or 5.0
+            avg_rating = round(avg_rating, 2)
+
+            if target_role == 'WORKER':
+                worker_profile = getattr(reviewee, 'worker_profile', None)
+                if worker_profile:
+                    worker_profile.rating = avg_rating
+                    worker_profile.total_ratings_count = all_reviews.count()
+                    worker_profile.save()
+                    worker_profile.recalculate_ranking()
+            else:
+                contractor_profile = getattr(reviewee, 'contractor_profile', None)
+                if contractor_profile:
+                    contractor_profile.rating = avg_rating
+                    contractor_profile.total_ratings_count = all_reviews.count()
+                    contractor_profile.save()
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 
             Notification.objects.create(
                 recipient=reviewee,

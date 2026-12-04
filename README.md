@@ -1,3 +1,10 @@
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+# community-project-2
+2md version repo for the project
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 # RojgarSetu - Daily Wage Worker & Contractor Job Platform
 
 A modern, production-oriented daily wage job marketplace built with **Django**, **HTMX**, **Bootstrap 5.3**, and **Custom CSS**. 
@@ -116,3 +123,7 @@ A test suite verifying ranking algorithms, application flows, wallet payouts, an
 python manage.py test jobs
 ```
 *(Runs and verifies all model and view flows with 100% pass rate)*.
+<<<<<<< HEAD
+=======
+>>>>>>> d11d699 (Initial commit: Daily Wage Platform with dual theme system)
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10

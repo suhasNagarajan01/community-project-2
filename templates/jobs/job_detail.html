@@ -67,6 +67,7 @@
         <h5 class="fw-bold mb-2" style="color: var(--text-main);">Work Scope & Requirements</h5>
         <p class="text-muted mb-4" style="line-height: 1.6; white-space: pre-line;">{{ job.description }}</p>
 
+<<<<<<< HEAD
         {% if job.site_photo %}
           <h6 class="fw-bold mb-2" style="color: var(--text-main);"><i class="bi bi-camera-fill me-1" style="color: var(--brand-primary);"></i>Work Site Photo</h6>
           <div class="mb-4">
@@ -74,6 +75,8 @@
           </div>
         {% endif %}
 
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         <h6 class="fw-bold mb-2" style="color: var(--text-main);">Required Skill Set</h6>
         <div class="d-flex flex-wrap gap-2 mb-4">
           <span class="badge-chip badge-chip-brand fs-6">
@@ -81,6 +84,7 @@
           </span>
         </div>
 
+<<<<<<< HEAD
         <!-- Location & Proximity Information -->
         <h5 class="fw-bold mb-2" style="color: var(--text-main);">Work Location & Matching Proximity</h5>
         <div class="p-3 rounded-3 mb-4" style="background: var(--brand-gradient-subtle); border: 1px solid var(--border-subtle);">
@@ -107,6 +111,17 @@
             <span class="badge bg-secondary-subtle text-secondary">
               <i class="bi bi-globe me-1"></i>Open to all platform workers
             </span>
+=======
+        <!-- Location Information -->
+        <h5 class="fw-bold mb-2" style="color: var(--text-main);">Work Location</h5>
+        <div class="p-3 rounded-3 mb-4 d-flex align-items-center gap-3" style="background: var(--brand-gradient-subtle); border: 1px solid var(--border-subtle);">
+          <div class="rounded-circle p-2 bg-danger text-white">
+            <i class="bi bi-geo-alt-fill fs-5"></i>
+          </div>
+          <div>
+            <div class="fw-bold" style="color: var(--text-main);">{{ job.location }}, {{ job.city }}</div>
+            <small class="text-muted">Estimated distance: ~{{ job.estimated_distance_km }} km from your locality</small>
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
           </div>
         </div>
 
@@ -153,6 +168,7 @@
         <h5 class="fw-bold mb-3" style="color: var(--text-main);">Employer Information</h5>
 
         <div class="d-flex align-items-center gap-3 mb-3">
+<<<<<<< HEAD
           {% if job.contractor.profile_picture %}
             <img src="{{ job.contractor.profile_picture.url }}" alt="{{ job.contractor.username }}" class="rounded-circle object-fit-cover" style="width: 56px; height: 56px; border: 2px solid var(--brand-primary);">
           {% else %}
@@ -160,14 +176,24 @@
               {{ job.contractor.first_name|default:job.contractor.username|slice:":1"|upper }}
             </div>
           {% endif %}
+=======
+          <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4" style="width: 56px; height: 56px; background: var(--brand-primary-light); color: var(--brand-primary); border: 2px solid var(--brand-primary);">
+            {{ job.contractor.first_name|default:job.contractor.username|slice:":1"|upper }}
+          </div>
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
           <div>
             <h5 class="fw-bold mb-0" style="color: var(--text-main);">
               {{ job.contractor.contractor_profile.company_name|default:job.contractor.get_full_name|default:job.contractor.username }}
             </h5>
             <small class="text-muted">{{ job.contractor.contractor_profile.business_type|default:"Verified Employer" }}</small>
             <div class="star-rating small mt-1">
+<<<<<<< HEAD
               <i class="bi bi-star-fill"></i> {{ job.contractor.contractor_profile.display_rating|default:"N/A" }}
               <span class="text-muted fw-normal">({{ job.contractor.contractor_profile.total_ratings_count|default:"0" }} reviews)</span>
+=======
+              <i class="bi bi-star-fill"></i> {{ job.contractor.contractor_profile.rating|default:"4.90" }}
+              <span class="text-muted fw-normal">({{ job.contractor.contractor_profile.total_ratings_count|default:"14" }} reviews)</span>
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             </div>
           </div>
         </div>

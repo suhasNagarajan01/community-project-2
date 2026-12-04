@@ -142,6 +142,7 @@ html[data-theme="green"][data-mode="dark"] {
 }
 
 /* ==========================================================================
+<<<<<<< HEAD
    SINGLE UNIFIED THEME: EMERALD GREEN & CRISP WHITE
    Supports Light Mode (Default) & Dark Mode
    ========================================================================== */
@@ -188,6 +189,75 @@ html[data-mode="dark"] {
 
   accent-color: #10b981;
   scrollbar-color: #4b5563 #111827;
+=======
+   THEME 2: WARM EARTH & SOFT BEIGE
+   ========================================================================== */
+html[data-theme="brown"] {
+  --brand-primary: #92400e;       /* Warm Chestnut/Amber 800 */
+  --brand-primary-hover: #78350f; /* Deep Earth 900 */
+  --brand-primary-light: #fef3c7; /* Soft Warm Beige 100 */
+  --brand-secondary: #b45309;     /* Amber 700 */
+  --brand-accent: #d97706;        /* Warm Amber 600 */
+  --brand-gradient: linear-gradient(135deg, #78350f 0%, #92400e 50%, #d97706 100%);
+  --brand-gradient-subtle: linear-gradient(135deg, rgba(146, 64, 14, 0.08) 0%, rgba(217, 119, 6, 0.04) 100%);
+  --brand-glow: 0 10px 25px -5px rgba(180, 83, 9, 0.3);
+
+  --bg-canvas: #fcf9f2;           /* Soft Linen/Beige Canvas */
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #fffbf5;
+  --bg-glass: rgba(255, 251, 245, 0.90);
+  --border-subtle: #e7e0d4;
+  --border-focus: #92400e;
+
+  --text-main: #292524;           /* Warm Stone Charcoal */
+  --text-muted: #78716c;
+  --text-on-brand: #ffffff;
+
+  --badge-success-bg: #e2ecd9;
+  --badge-success-text: #2f541e;
+  --badge-warning-bg: #fef3c7;
+  --badge-warning-text: #92400e;
+  --badge-danger-bg: #fee2e2;
+  --badge-danger-text: #991b1b;
+
+  --shadow-sm: 0 1px 2px 0 rgba(41, 37, 36, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(41, 37, 36, 0.08), 0 2px 4px -2px rgba(41, 37, 36, 0.04);
+  --shadow-lg: 0 12px 24px -4px rgba(41, 37, 36, 0.10);
+  --shadow-card-hover: 0 20px 30px -8px rgba(146, 64, 14, 0.18);
+
+  accent-color: #92400e;
+  scrollbar-color: #a8a29e #fcf9f2;
+}
+
+/* Dark Mode for Warm Earth */
+html[data-theme="brown"][data-mode="dark"] {
+  --brand-primary: #d97706;
+  --brand-primary-hover: #f59e0b;
+  --brand-primary-light: rgba(217, 119, 6, 0.18);
+  --brand-secondary: #b45309;
+  --brand-accent: #fbbf24;
+  --brand-gradient: linear-gradient(135deg, #78350f 0%, #b45309 60%, #d97706 100%);
+  --brand-gradient-subtle: linear-gradient(135deg, rgba(217, 119, 6, 0.15) 0%, rgba(146, 64, 14, 0.05) 100%);
+  --brand-glow: 0 10px 25px -5px rgba(217, 119, 6, 0.4);
+
+  --bg-canvas: #14110e;           /* Deep Espresso */
+  --bg-surface: #1c1815;
+  --bg-surface-elevated: #28231e;
+  --bg-glass: rgba(28, 24, 21, 0.88);
+  --border-subtle: #38312b;
+  --border-focus: #d97706;
+
+  --text-main: #fbf7ee;
+  --text-muted: #a8a29e;
+  --text-on-brand: #ffffff;
+
+  --shadow-md: 0 4px 12px 0 rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 12px 28px 0 rgba(0, 0, 0, 0.7);
+  --shadow-card-hover: 0 18px 30px -4px rgba(217, 119, 6, 0.28);
+
+  accent-color: #d97706;
+  scrollbar-color: #57534e #1c1815;
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 }
 
 /* ==========================================================================
@@ -530,6 +600,7 @@ body {
 .rating-group label:hover ~ label {
   color: #f59e0b;
 }
+<<<<<<< HEAD
 
 /* ==========================================================================
    SCROLLING ANIMATED TESTIMONIALS SECTION
@@ -714,3 +785,5 @@ html[data-mode="dark"] .form-select {
 }
 
 
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10

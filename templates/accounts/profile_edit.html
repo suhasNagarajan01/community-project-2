@@ -10,6 +10,7 @@
       <div class="glass-panel p-4 p-md-5">
 
         <h3 class="fw-bold mb-4" style="color: var(--text-main);">
+<<<<<<< HEAD
           <i class="bi bi-person-gear me-2" style="color: var(--brand-primary);"></i> Edit Profile & Photo
         </h3>
 
@@ -43,6 +44,14 @@
             </div>
           </div>
 
+=======
+          <i class="bi bi-person-gear me-2" style="color: var(--brand-primary);"></i> Edit Profile Details
+        </h3>
+
+        <form method="POST" action="{% url 'profile_edit' %}">
+          {% csrf_token %}
+
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
           <div class="row g-3 mb-3">
             <div class="col-md-6">
               <label class="form-label fw-semibold small">Full Name</label>
@@ -118,6 +127,7 @@
     </div>
   </div>
 </div>
+<<<<<<< HEAD
 
 <script>
   document.getElementById('profilePhotoInput')?.addEventListener('change', function(e) {
@@ -136,4 +146,6 @@
     reader.readAsDataURL(file);
   });
 </script>
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 {% endblock %}

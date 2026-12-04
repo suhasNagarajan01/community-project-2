@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import json
 from django.db.models import Q
 from notifications.models import Notification
@@ -33,11 +34,38 @@ def user_theme_context(request):
                 last_profile = json.loads(raw_hint)
             except Exception:
                 last_profile = None
+=======
+from notifications.models import Notification
+
+def user_theme_context(request):
+    """
+    Supplies active theme (green/emerald vs brown/beige), dark/light mode,
+    and user unread notification counts to all templates.
+    """
+    theme = 'green'
+    mode = 'light'
+    unread_notifications_count = 0
+
+    if request.user.is_authenticated:
+        theme = getattr(request.user, 'theme_preference', 'green')
+        mode = getattr(request.user, 'color_mode', 'light')
+        try:
+            unread_notifications_count = Notification.objects.filter(recipient=request.user, is_read=False).count()
+        except Exception:
+            unread_notifications_count = 0
+    else:
+        # Check session for unauthenticated visitors
+        theme = request.session.get('theme_preference', 'green')
+        mode = request.session.get('color_mode', 'light')
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 
     return {
         'current_theme': theme,
         'current_mode': mode,
         'unread_notifications_count': unread_notifications_count,
+<<<<<<< HEAD
         'unread_chat_count': unread_chat_count,
         'last_profile': last_profile,
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     }

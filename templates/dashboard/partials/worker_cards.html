@@ -6,6 +6,7 @@
         <!-- Header: Avatar, Name, Rating & Ranking Score Badge -->
         <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
           <div class="d-flex align-items-center gap-3">
+<<<<<<< HEAD
             {% if worker.user.profile_picture %}
               <img src="{{ worker.user.profile_picture.url }}" alt="{{ worker.user.username }}" class="rounded-circle object-fit-cover shadow-sm" style="width: 52px; height: 52px; border: 2px solid var(--brand-primary);">
             {% else %}
@@ -13,12 +14,21 @@
                 {{ worker.user.first_name|default:worker.user.username|slice:":1"|upper }}
               </div>
             {% endif %}
+=======
+            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 52px; height: 52px; background: var(--brand-primary-light); color: var(--brand-primary); font-size: 1.25rem; border: 2px solid var(--brand-primary);">
+              {{ worker.user.first_name|default:worker.user.username|slice:":1"|upper }}
+            </div>
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             <div>
               <div class="d-flex align-items-center gap-2">
                 <h5 class="fw-bold mb-0" style="color: var(--text-main);">
                   {{ worker.user.get_full_name|default:worker.user.username }}
                 </h5>
+<<<<<<< HEAD
                 {% if worker.total_ratings_count > 0 and worker.reliability_score >= 90 %}
+=======
+                {% if worker.reliability_score >= 90 %}
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
                   <i class="bi bi-patch-check-fill text-primary" title="Top Rated & Verified Worker"></i>
                 {% endif %}
               </div>
@@ -32,7 +42,11 @@
               <i class="bi bi-trophy-fill text-warning"></i> Rank #{{ forloop.counter }}
             </span>
             <div class="star-rating small">
+<<<<<<< HEAD
               <i class="bi bi-star-fill"></i> {{ worker.display_rating }}
+=======
+              <i class="bi bi-star-fill"></i> {{ worker.rating }}
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
               <span class="text-muted fw-normal">({{ worker.total_ratings_count }})</span>
             </div>
           </div>

@@ -1,9 +1,13 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q, Sum
+<<<<<<< HEAD
 from django.db import transaction
 from django.contrib import messages
 from decimal import Decimal, InvalidOperation
+=======
+from django.contrib import messages
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 from accounts.models import User, WorkerProfile, ContractorProfile
 from jobs.models import Job, JobApplication, WalletTransaction
 
@@ -28,14 +32,20 @@ def worker_dashboard(request):
     - Wage badges & distance estimation
     - HTMX live partial update support
     """
+<<<<<<< HEAD
     if request.user.is_contractor:
         return redirect('contractor_dashboard')
 
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     query = request.GET.get('q', '').strip()
     category = request.GET.get('category', '').strip()
     locality = request.GET.get('locality', '').strip()
     min_wage = request.GET.get('min_wage', '').strip()
+<<<<<<< HEAD
     radius_filter = request.GET.get('radius', '').strip()
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     sort_by = request.GET.get('sort', 'newest')
 
     jobs_qs = Job.objects.filter(status='OPEN')
@@ -62,6 +72,7 @@ def worker_dashboard(request):
 
     if sort_by == 'wage_high':
         jobs_qs = jobs_qs.order_by('-pay_offered')
+<<<<<<< HEAD
     else:
         jobs_qs = jobs_qs.order_by('-created_at')
 
@@ -85,20 +96,36 @@ def worker_dashboard(request):
     if sort_by == 'distance':
         job_list.sort(key=lambda j: j.calculated_distance)
 
+=======
+    elif sort_by == 'distance':
+        jobs_qs = jobs_qs.order_by('estimated_distance_km')
+    else:
+        jobs_qs = jobs_qs.order_by('-created_at')
+
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     # Get user's applied job IDs to display applied state
     applied_job_ids = set(
         JobApplication.objects.filter(worker=request.user).values_list('job_id', flat=True)
     )
 
     context = {
+<<<<<<< HEAD
         'jobs': job_list,
+=======
+        'jobs': jobs_qs,
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         'applied_job_ids': applied_job_ids,
         'query': query,
         'active_category': category,
         'active_locality': locality,
+<<<<<<< HEAD
         'active_radius': radius_filter,
         'categories': Job.CATEGORY_CHOICES,
         'total_jobs_count': len(job_list),
+=======
+        'categories': Job.CATEGORY_CHOICES,
+        'total_jobs_count': jobs_qs.count(),
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     }
 
     if request.headers.get('HX-Request'):
@@ -117,9 +144,12 @@ def contractor_dashboard(request):
     - HTMX live search support
     - Floating '+' post job button
     """
+<<<<<<< HEAD
     if request.user.is_worker:
         return redirect('worker_dashboard')
 
+=======
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     query = request.GET.get('q', '').strip()
     skill_filter = request.GET.get('skill', '').strip()
     min_rating = request.GET.get('min_rating', '').strip()
@@ -175,12 +205,17 @@ def worker_wallet_view(request):
     - Total earnings
     - Pending payments
     - Previous jobs
+<<<<<<< HEAD
     - Payment & withdrawal history with race-condition & validation safety
+=======
+    - Payment & withdrawal history
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     """
     if not request.user.is_worker:
         messages.warning(request, "The wallet section is intended for daily wage workers.")
         return redirect('contractor_dashboard')
 
+<<<<<<< HEAD
     if request.method == 'POST':
         amount_raw = request.POST.get('withdraw_amount', '').strip()
         try:
@@ -220,17 +255,49 @@ def worker_wallet_view(request):
     pending_amount = transactions.filter(status='PENDING').aggregate(Sum('amount'))['amount__sum'] or Decimal('0.00')
     total_withdrawn = transactions.filter(transaction_type='WITHDRAWAL', status='COMPLETED').aggregate(Sum('amount'))['amount__sum'] or Decimal('0.00')
     available_balance = max(Decimal('0.00'), total_earned - total_withdrawn)
+=======
+    transactions = WalletTransaction.objects.filter(worker=request.user).order_by('-created_at')
+    
+    total_earned = transactions.filter(transaction_type='EARNING', status='COMPLETED').aggregate(Sum('amount'))['amount__sum'] or 0.00
+    pending_amount = transactions.filter(status='PENDING').aggregate(Sum('amount'))['amount__sum'] or 0.00
+    total_withdrawn = transactions.filter(transaction_type='WITHDRAWAL', status='COMPLETED').aggregate(Sum('amount'))['amount__sum'] or 0.00
+    available_balance = float(total_earned) - float(total_withdrawn)
+
+    if request.method == 'POST':
+        amount = request.POST.get('withdraw_amount')
+        try:
+            amount = float(amount)
+            if 0 < amount <= available_balance:
+                WalletTransaction.objects.create(
+                    worker=request.user,
+                    amount=amount,
+                    transaction_type='WITHDRAWAL',
+                    status='COMPLETED',
+                    description=f"Direct UPI payout to {request.user.phone_number or 'registered account'}"
+                )
+                messages.success(request, f"Payout of ₹{amount:.2f} initiated successfully to your UPI!")
+                return redirect('worker_wallet')
+            else:
+                messages.error(request, "Invalid withdrawal amount or exceeds available balance.")
+        except ValueError:
+            messages.error(request, "Please enter a valid numeric amount.")
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 
     return render(request, 'dashboard/wallet.html', {
         'transactions': transactions,
         'total_earned': total_earned,
         'pending_amount': pending_amount,
+<<<<<<< HEAD
         'available_balance': available_balance,
+=======
+        'available_balance': max(0.0, available_balance),
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     })
 
 
 @login_required
 def worker_applications_view(request):
+<<<<<<< HEAD
     """Displays active jobs and completed job history (with ratings) strictly for the logged in worker."""
     if not request.user.is_worker:
         return redirect('contractor_dashboard')
@@ -265,4 +332,13 @@ def worker_applications_view(request):
         'applications': applications,
         'active_applications': active_applications,
         'history_applications': history_applications,
+=======
+    """Displays active and completed job applications for the logged in worker."""
+    if not request.user.is_worker:
+        return redirect('contractor_dashboard')
+
+    applications = JobApplication.objects.filter(worker=request.user).select_related('job', 'job__contractor').order_by('-applied_at')
+    return render(request, 'dashboard/worker_applications.html', {
+        'applications': applications
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     })

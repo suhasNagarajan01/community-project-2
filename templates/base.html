@@ -1,10 +1,19 @@
 {% load static %}
 <!DOCTYPE html>
+<<<<<<< HEAD
 <html lang="en" data-theme="green" data-mode="{{ current_mode|default:'light' }}" data-bs-theme="{% if current_mode == 'dark' %}dark{% else %}light{% endif %}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="{% if current_mode == 'dark' %}dark{% else %}light{% endif %}">
+=======
+<html lang="en" data-theme="{{ current_theme|default:'green' }}" data-mode="{{ current_mode|default:'light' }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- MANDATORY: Modern Web Guidance for viewport-wide theming -->
+  <meta name="color-scheme" content="{% if current_mode == 'dark' %}dark{% elif current_mode == 'light' %}light{% else %}light dark{% endif %}">
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
   
   <title>{% block title %}RojgarSetu | Daily Wage Worker & Contractor Marketplace{% endblock %}</title>
 
@@ -18,7 +27,11 @@
   <!-- Bootstrap Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
+<<<<<<< HEAD
   <!-- Custom Theme CSS (Single Unified Emerald Green & Crisp White) -->
+=======
+  <!-- Custom Theme CSS -->
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
   <link rel="stylesheet" href="{% static 'css/theme.css' %}">
 
   <!-- HTMX -->
@@ -28,7 +41,11 @@
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
 
+<<<<<<< HEAD
   <!-- Top App Navigation Bar (Decluttered) -->
+=======
+  <!-- Top App Navigation Bar -->
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
   <header class="app-navbar">
     <div class="container-fluid px-3 px-md-4">
       <div class="d-flex align-items-center justify-content-between">
@@ -40,16 +57,26 @@
           </button>
           
           <a href="{% url 'home' %}" class="d-flex align-items-center gap-2 text-decoration-none">
+<<<<<<< HEAD
             <div class="rounded-3 p-2 d-flex align-items-center justify-content-center" style="background: var(--brand-gradient); color: #fff; width: 36px; height: 36px;">
               <i class="bi bi-tools fs-6"></i>
             </div>
             <div>
               <span class="fw-bold fs-5 d-block lh-1" style="color: var(--text-main);">RojgarSetu</span>
               <small class="text-muted" style="font-size: 0.65rem; font-weight: 600; letter-spacing: 0.4px;">DAILY WAGE NETWORK</small>
+=======
+            <div class="rounded-3 p-2 d-flex align-items-center justify-content-center" style="background: var(--brand-gradient); color: #fff; width: 38px; height: 38px;">
+              <i class="bi bi-tools fs-5"></i>
+            </div>
+            <div>
+              <span class="fw-bold fs-5 d-block lh-1" style="color: var(--text-main);">RojgarSetu</span>
+              <small class="text-muted" style="font-size: 0.70rem; font-weight: 600; letter-spacing: 0.5px;">DAILY WAGE PLATFORM</small>
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             </div>
           </a>
         </div>
 
+<<<<<<< HEAD
         <!-- Center (Desktop): Clear Role-Specific Tabs with Home Centered -->
         {% if user.is_authenticated %}
         <nav class="d-none d-md-flex align-items-center gap-1" aria-label="Primary Navigation">
@@ -95,6 +122,55 @@
           <!-- Dark/Light Mode Toggle -->
           <button class="btn btn-sm btn-outline-secondary border-0 p-2" type="button" onclick="DailyWageTheme.toggleMode()" title="Toggle Light/Dark Mode" aria-label="Toggle display mode">
             <i class="bi bi-moon-stars-fill" style="color: var(--text-muted);"></i>
+=======
+        <!-- Center: Role Badge (if authenticated) -->
+        {% if user.is_authenticated %}
+        <div class="d-none d-md-flex align-items-center">
+          {% if user.is_worker %}
+            <span class="badge-chip badge-chip-brand">
+              <i class="bi bi-person-badge"></i> Worker Portal
+            </span>
+          {% elif user.is_contractor %}
+            <span class="badge-chip badge-chip-success">
+              <i class="bi bi-building"></i> Contractor Portal
+            </span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Right: Theme Switcher, Dark Mode, Notifications & Profile -->
+        <div class="d-flex align-items-center gap-2">
+          
+          <!-- Palette Toggle: Emerald vs Warm Earth -->
+          <div class="dropdown">
+            <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-1 border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Switch Theme Palette">
+              <i class="bi bi-palette-fill" style="color: var(--brand-primary);"></i>
+              <span class="d-none d-sm-inline small fw-semibold">Theme</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 py-2" style="background-color: var(--bg-surface);">
+              <li><h6 class="dropdown-header text-uppercase small text-muted">Color Palette</h6></li>
+              <li>
+                <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="javascript:void(0)" onclick="DailyWageTheme.setTheme('green')">
+                  <span class="rounded-circle d-inline-block" style="width: 14px; height: 14px; background: #059669;"></span>
+                  <span>Emerald Green & White</span>
+                  {% if current_theme == 'green' %}<i class="bi bi-check-lg ms-auto text-success"></i>{% endif %}
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item d-flex align-items-center gap-2 py-2" href="javascript:void(0)" onclick="DailyWageTheme.setTheme('brown')">
+                  <span class="rounded-circle d-inline-block" style="width: 14px; height: 14px; background: #92400e;"></span>
+                  <span>Warm Earth & Soft Beige</span>
+                  {% if current_theme == 'brown' %}<i class="bi bi-check-lg ms-auto text-success"></i>{% endif %}
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Dark/Light Mode Toggle -->
+          <button class="btn btn-sm btn-outline-secondary border-0 p-2" type="button" onclick="DailyWageTheme.toggleMode()" title="Toggle Dark/Light Mode" aria-label="Toggle theme">
+            <i class="bi bi-moon-stars-fill d-none [html[data-mode='light']_&]:inline" style="color: var(--text-muted);"></i>
+            <i class="bi bi-sun-fill d-none [html[data-mode='dark']_&]:inline text-warning"></i>
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
           </button>
 
           {% if user.is_authenticated %}
@@ -108,6 +184,7 @@
               {% endif %}
             </a>
 
+<<<<<<< HEAD
             <!-- Direct My Profile Button (Logout lives cleanly in Hamburger Menu) -->
             <a href="{% url 'profile' %}" class="d-flex align-items-center gap-2 text-decoration-none p-1 rounded-pill pe-md-3" style="border: 1px solid var(--border-subtle); background: var(--bg-surface);" title="My Profile">
               {% if user.profile_picture %}
@@ -136,6 +213,36 @@
                 <span class="small fw-semibold d-none d-sm-inline" style="color: var(--brand-primary);">{{ last_profile.full_name }}</span>
               </a>
             {% endif %}
+=======
+            <!-- User Avatar & Dropdown -->
+            <div class="dropdown">
+              <button class="btn p-0 border-0 dropdown-toggle d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 38px; height: 38px; background: var(--brand-primary-light); color: var(--brand-primary); border: 2px solid var(--brand-primary);">
+                  {{ user.first_name|default:user.username|slice:":1"|upper }}
+                </div>
+                <div class="text-start d-none d-lg-block">
+                  <span class="fw-semibold small d-block lh-1" style="color: var(--text-main);">{{ user.first_name|default:user.username }}</span>
+                  <small class="text-muted" style="font-size: 0.70rem;">{{ user.get_role_display }}</small>
+                </div>
+              </button>
+              <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 py-2" style="background-color: var(--bg-surface);">
+                <li><a class="dropdown-item py-2" href="{% url 'profile' %}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+                {% if user.is_worker %}
+                  <li><a class="dropdown-item py-2" href="{% url 'worker_wallet' %}"><i class="bi bi-wallet2 me-2"></i>My Wallet & Earnings</a></li>
+                  <li><a class="dropdown-item py-2" href="{% url 'worker_applications' %}"><i class="bi bi-briefcase me-2"></i>Applied Jobs</a></li>
+                {% elif user.is_contractor %}
+                  <li><a class="dropdown-item py-2" href="{% url 'contractor_jobs' %}"><i class="bi bi-card-checklist me-2"></i>My Posted Jobs</a></li>
+                  <li><a class="dropdown-item py-2" href="{% url 'post_job' %}"><i class="bi bi-plus-circle me-2"></i>Post New Job</a></li>
+                {% endif %}
+                <li><a class="dropdown-item py-2" href="{% url 'chat_list' %}"><i class="bi bi-chat-dots me-2"></i>Chat Messages</a></li>
+                <li><a class="dropdown-item py-2" href="{% url 'settings' %}"><i class="bi bi-gear me-2"></i>Settings</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item py-2 text-danger" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+              </ul>
+            </div>
+          {% else %}
+            <!-- Login & Register Pills -->
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             <a href="{% url 'login' %}" class="btn btn-sm btn-brand-outline">Log In</a>
             <a href="{% url 'register' %}" class="btn btn-sm btn-brand d-none d-sm-inline-flex">Sign Up</a>
           {% endif %}
@@ -145,7 +252,11 @@
     </div>
   </header>
 
+<<<<<<< HEAD
   <!-- Hamburger Drawer Offcanvas (Top-Left Menu with Logout at Bottom) -->
+=======
+  <!-- Hamburger Drawer Offcanvas (Top-Left navigation) -->
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
   <div class="offcanvas offcanvas-start" tabindex="-1" id="appDrawer" aria-labelledby="appDrawerLabel" style="background-color: var(--bg-surface); color: var(--text-main);">
     <div class="offcanvas-header border-bottom border-subtle">
       <div class="d-flex align-items-center gap-2">
@@ -160,6 +271,7 @@
     <div class="offcanvas-body d-flex flex-column justify-content-between p-3">
       <div>
         {% if user.is_authenticated %}
+<<<<<<< HEAD
           <a href="{% url 'profile' %}" class="text-decoration-none d-block p-3 mb-3 rounded-3" style="background: var(--brand-primary-light);">
             <div class="d-flex align-items-center gap-3">
               {% if user.profile_picture %}
@@ -196,11 +308,26 @@
               Sign Back In to My Profile
             </a>
           </div>
+=======
+        <div class="p-3 mb-3 rounded-3" style="background: var(--brand-primary-light);">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold fs-5" style="width: 46px; height: 46px; background: var(--brand-primary); color: #fff;">
+              {{ user.first_name|default:user.username|slice:":1"|upper }}
+            </div>
+            <div>
+              <div class="fw-bold" style="color: var(--text-main);">{{ user.get_full_name|default:user.username }}</div>
+              <small class="text-muted d-block">{{ user.get_role_display }}</small>
+              <small class="text-muted"><i class="bi bi-geo-alt"></i> {{ user.locality|default:user.city }}</small>
+            </div>
+          </div>
+        </div>
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         {% endif %}
 
         <div class="list-group list-group-flush mb-4">
           <a href="{% url 'home' %}" class="list-group-item list-group-item-action bg-transparent py-3 border-0 d-flex align-items-center gap-3">
             <i class="bi bi-house-door fs-5 text-muted"></i>
+<<<<<<< HEAD
             <div>
               <span class="fw-semibold d-block">Home</span>
               <small class="text-muted" style="font-size: 0.72rem;">
@@ -223,10 +350,23 @@
                   <small class="text-muted" style="font-size: 0.72rem;">Applications, completed jobs & ratings</small>
                 </div>
               </a>
+=======
+            <span class="fw-semibold">Home Dashboard</span>
+          </a>
+
+          {% if user.is_authenticated %}
+            <a href="{% url 'profile' %}" class="list-group-item list-group-item-action bg-transparent py-3 border-0 d-flex align-items-center gap-3">
+              <i class="bi bi-person-circle fs-5 text-muted"></i>
+              <span class="fw-semibold">My Profile</span>
+            </a>
+
+            {% if user.is_worker %}
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
               <a href="{% url 'worker_wallet' %}" class="list-group-item list-group-item-action bg-transparent py-3 border-0 d-flex align-items-center gap-3">
                 <i class="bi bi-wallet2 fs-5 text-muted"></i>
                 <span class="fw-semibold">Wallet & Daily Earnings</span>
               </a>
+<<<<<<< HEAD
             {% elif user.is_contractor %}
               <a href="{% url 'contractor_jobs' %}" class="list-group-item list-group-item-action bg-transparent py-3 border-0 d-flex align-items-center gap-3">
                 <i class="bi bi-clock-history fs-5 text-muted"></i>
@@ -235,14 +375,29 @@
                   <small class="text-muted" style="font-size: 0.72rem;">Posted jobs, applicants & ratings</small>
                 </div>
               </a>
+=======
+              <a href="{% url 'worker_applications' %}" class="list-group-item list-group-item-action bg-transparent py-3 border-0 d-flex align-items-center gap-3">
+                <i class="bi bi-briefcase fs-5 text-muted"></i>
+                <span class="fw-semibold">Applied Jobs</span>
+              </a>
+            {% elif user.is_contractor %}
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
               <a href="{% url 'post_job' %}" class="list-group-item list-group-item-action bg-transparent py-3 border-0 d-flex align-items-center gap-3">
                 <i class="bi bi-plus-circle-fill fs-5" style="color: var(--brand-primary);"></i>
                 <span class="fw-semibold">Post a Job</span>
               </a>
+<<<<<<< HEAD
+=======
+              <a href="{% url 'contractor_jobs' %}" class="list-group-item list-group-item-action bg-transparent py-3 border-0 d-flex align-items-center gap-3">
+                <i class="bi bi-card-checklist fs-5 text-muted"></i>
+                <span class="fw-semibold">Manage Posted Jobs</span>
+              </a>
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             {% endif %}
 
             <a href="{% url 'chat_list' %}" class="list-group-item list-group-item-action bg-transparent py-3 border-0 d-flex align-items-center gap-3">
               <i class="bi bi-chat-dots fs-5 text-muted"></i>
+<<<<<<< HEAD
               <span class="fw-semibold">Messages (Chat)</span>
               {% if unread_chat_count > 0 %}
                 <span class="badge bg-success ms-auto rounded-pill">{{ unread_chat_count }}</span>
@@ -255,6 +410,12 @@
             <span class="fw-semibold">Settings</span>
           </a>
 
+=======
+              <span class="fw-semibold">Chat & Messages</span>
+            </a>
+          {% endif %}
+
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
           <a href="{% url 'about' %}" class="list-group-item list-group-item-action bg-transparent py-3 border-0 d-flex align-items-center gap-3">
             <i class="bi bi-info-circle fs-5 text-muted"></i>
             <span class="fw-semibold">About Us</span>
@@ -264,6 +425,7 @@
             <i class="bi bi-envelope fs-5 text-muted"></i>
             <span class="fw-semibold">Contact Us</span>
           </a>
+<<<<<<< HEAD
         </div>
       </div>
 
@@ -271,6 +433,20 @@
       <div class="pt-3 border-top border-subtle">
         {% if user.is_authenticated %}
           <a href="{% url 'logout' %}" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2 py-2 fw-semibold">
+=======
+
+          <a href="{% url 'settings' %}" class="list-group-item list-group-item-action bg-transparent py-3 border-0 d-flex align-items-center gap-3">
+            <i class="bi bi-gear fs-5 text-muted"></i>
+            <span class="fw-semibold">Settings & Themes</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Drawer Bottom: Logout / Login -->
+      <div class="pt-3 border-top border-subtle">
+        {% if user.is_authenticated %}
+          <a href="{% url 'logout' %}" class="btn btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-2 py-2">
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             <i class="bi bi-box-arrow-right"></i> Logout
           </a>
         {% else %}
@@ -301,6 +477,7 @@
     {% block content %}{% endblock %}
   </main>
 
+<<<<<<< HEAD
   <!-- Mobile Bottom Navigation Bar: NO Profile option, Home cleanly centered -->
   {% if user.is_authenticated %}
     <nav class="mobile-bottom-nav d-md-none" aria-label="Mobile Navigation">
@@ -310,10 +487,22 @@
           <span>Jobs</span>
         </a>
 
+=======
+  <!-- Mobile Bottom Navigation Bar (Persistent UX on mobile devices) -->
+  {% if user.is_authenticated %}
+    <nav class="mobile-bottom-nav d-md-none" aria-label="Mobile Navigation">
+      <a href="{% url 'dashboard_router' %}" class="nav-item-link {% if request.resolver_match.url_name in 'worker_dashboard,contractor_dashboard' %}active{% endif %}">
+        <i class="bi bi-house-door"></i>
+        <span>Home</span>
+      </a>
+
+      {% if user.is_worker %}
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         <a href="{% url 'worker_wallet' %}" class="nav-item-link {% if request.resolver_match.url_name == 'worker_wallet' %}active{% endif %}">
           <i class="bi bi-wallet2"></i>
           <span>Wallet</span>
         </a>
+<<<<<<< HEAD
 
         <!-- HOME IN THE EXACT CENTRE -->
         <a href="{% url 'worker_dashboard' %}" class="nav-item-link nav-item-center {% if request.resolver_match.url_name == 'worker_dashboard' %}active{% endif %}">
@@ -382,6 +571,32 @@
           <span>Alerts</span>
         </a>
       {% endif %}
+=======
+        <a href="{% url 'worker_applications' %}" class="nav-item-link {% if request.resolver_match.url_name == 'worker_applications' %}active{% endif %}">
+          <i class="bi bi-briefcase"></i>
+          <span>Jobs</span>
+        </a>
+      {% elif user.is_contractor %}
+        <a href="{% url 'post_job' %}" class="nav-item-link {% if request.resolver_match.url_name == 'post_job' %}active{% endif %}">
+          <i class="bi bi-plus-circle-fill" style="color: var(--brand-primary); font-size: 1.6rem;"></i>
+          <span>Post Job</span>
+        </a>
+        <a href="{% url 'contractor_jobs' %}" class="nav-item-link {% if request.resolver_match.url_name == 'contractor_jobs' %}active{% endif %}">
+          <i class="bi bi-card-checklist"></i>
+          <span>My Jobs</span>
+        </a>
+      {% endif %}
+
+      <a href="{% url 'chat_list' %}" class="nav-item-link {% if request.resolver_match.url_name == 'chat_list' %}active{% endif %}">
+        <i class="bi bi-chat-dots"></i>
+        <span>Chat</span>
+      </a>
+
+      <a href="{% url 'profile' %}" class="nav-item-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+        <i class="bi bi-person"></i>
+        <span>Profile</span>
+      </a>
+>>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     </nav>
   {% endif %}
 
