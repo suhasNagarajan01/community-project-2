@@ -34,11 +34,7 @@
         <div class="tab-content">
           <!-- Worker Registration Pane -->
           <div class="tab-pane fade {% if role_tab == 'WORKER' %}show active{% endif %}" id="reg-worker-pane" role="tabpanel">
-<<<<<<< HEAD
             <form method="POST" action="{% url 'register' %}" enctype="multipart/form-data">
-=======
-            <form method="POST" action="{% url 'register' %}">
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
               {% csrf_token %}
               <input type="hidden" name="role_type" value="WORKER">
 
@@ -83,14 +79,11 @@
                 <input type="text" name="languages_known" class="form-control" value="Kannada, Hindi, English">
               </div>
 
-<<<<<<< HEAD
               <div class="mb-3">
                 <label class="form-label fw-semibold small"><i class="bi bi-camera-fill me-1" style="color: var(--brand-primary);"></i>Profile Photo (Optional)</label>
                 <input type="file" name="profile_picture" accept="image/*" class="form-control">
               </div>
 
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
               <div class="mb-4">
                 <label class="form-label fw-semibold small">Password (Min 6 chars) *</label>
                 <input type="password" name="password" class="form-control" placeholder="••••••••" minlength="6" required>
@@ -104,11 +97,7 @@
 
           <!-- Contractor Registration Pane -->
           <div class="tab-pane fade {% if role_tab == 'CONTRACTOR' %}show active{% endif %}" id="reg-contractor-pane" role="tabpanel">
-<<<<<<< HEAD
             <form method="POST" action="{% url 'register' %}" enctype="multipart/form-data">
-=======
-            <form method="POST" action="{% url 'register' %}">
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
               {% csrf_token %}
               <input type="hidden" name="role_type" value="CONTRACTOR">
 
@@ -146,14 +135,11 @@
                 </div>
               </div>
 
-<<<<<<< HEAD
               <div class="mb-3">
                 <label class="form-label fw-semibold small"><i class="bi bi-camera-fill me-1" style="color: var(--brand-primary);"></i>Profile Photo (Optional)</label>
                 <input type="file" name="profile_picture" accept="image/*" class="form-control">
               </div>
 
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
               <div class="mb-4">
                 <label class="form-label fw-semibold small">Password (Min 6 chars) *</label>
                 <input type="password" name="password" class="form-control" placeholder="••••••••" minlength="6" required>

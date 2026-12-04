@@ -2,14 +2,9 @@
   {% include 'chat/partials/single_message.html' with message=message user=user %}
 {% empty %}
   <div class="text-center py-5 text-muted">
-<<<<<<< HEAD
     <div class="p-3 d-inline-block rounded-4 shadow-sm" style="background: var(--bg-surface);">
       <i class="bi bi-chat-dots fs-1 d-block mb-2" style="color: var(--brand-primary);"></i>
       <p class="small mb-0">No messages yet. Say hello or tap a quick reply below!</p>
     </div>
-=======
-    <i class="bi bi-chat-dots fs-1 d-block mb-2"></i>
-    <p class="small mb-0">No messages yet. Send a greeting to start coordinating on the assignment!</p>
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
   </div>
 {% endfor %}

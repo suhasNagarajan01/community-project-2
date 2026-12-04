@@ -38,11 +38,8 @@ class Job(models.Model):
     city = models.CharField(max_length=100, default='Bengaluru')
     location = models.CharField(max_length=255, help_text="e.g. Indiranagar 12th Main, Near Metro Station")
     estimated_distance_km = models.DecimalField(max_digits=4, decimal_places=1, default=2.5, help_text="Estimated distance for worker view")
-<<<<<<< HEAD
     radius_km = models.PositiveIntegerField(default=5, help_text="Priority radius in km set by user/contractor")
     priority_window_minutes = models.PositiveIntegerField(default=30, help_text="Match timing window: nearby workers informed first")
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     
     pay_offered = models.DecimalField(max_digits=8, decimal_places=2, help_text="Wage offered (e.g. 850.00)")
     pay_type = models.CharField(max_length=20, choices=PAY_TYPE_CHOICES, default='DAILY')
@@ -53,10 +50,7 @@ class Job(models.Model):
     
     contact_phone = models.CharField(max_length=15)
     contact_person = models.CharField(max_length=100, blank=True)
-<<<<<<< HEAD
     site_photo = models.ImageField(upload_to='job_photos/', blank=True, null=True, help_text="Optional photo of work site or task")
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='OPEN')
     start_date = models.DateField(default=timezone.now)
@@ -70,7 +64,6 @@ class Job(models.Model):
     def is_filled(self):
         return self.workers_hired >= self.workers_required
 
-<<<<<<< HEAD
     @property
     def is_in_priority_window(self):
         from datetime import timedelta
@@ -86,8 +79,6 @@ class Job(models.Model):
     def is_worker_nearby(self, worker_user):
         return self.distance_from_worker(worker_user) <= self.radius_km
 
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     def __str__(self):
         return f"{self.title} - ₹{self.pay_offered} ({self.location})"
 
@@ -147,7 +138,6 @@ class Review(models.Model):
     class Meta:
         ordering = ['-created_at']
 
-<<<<<<< HEAD
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
         self.recalculate_reviewee_rating()
@@ -172,8 +162,6 @@ class Review(models.Model):
                 cp.total_ratings_count = count
                 cp.save(update_fields=['rating', 'total_ratings_count'])
 
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     def __str__(self):
         return f"Review by {self.reviewer} for {self.reviewee} ({self.overall_rating}★)"
 

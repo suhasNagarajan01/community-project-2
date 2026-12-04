@@ -10,17 +10,10 @@
   <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
     <div>
       <h2 class="fw-bold mb-1" style="color: var(--text-main);">
-<<<<<<< HEAD
         Home • Live Nearby Jobs
       </h2>
       <p class="text-muted small mb-0">
         <i class="bi bi-geo-alt-fill text-danger"></i> Open marketplace feed near <strong>{{ user.locality|default:"Bengaluru Central" }}</strong> — visit <a href="{% url 'worker_applications' %}" class="fw-semibold text-decoration-none" style="color: var(--brand-primary);">My Jobs & History</a> for active & past ratings.
-=======
-        Find Daily Work Today, {{ user.first_name|default:user.username }}
-      </h2>
-      <p class="text-muted small mb-0">
-        <i class="bi bi-geo-alt-fill text-danger"></i> Showing verified jobs around <strong>{{ user.locality|default:"Bengaluru Central" }}</strong>
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
       </p>
     </div>
 
@@ -47,11 +40,7 @@
            hx-get="{% url 'worker_dashboard' %}"
            hx-trigger="keyup changed delay:300ms, search"
            hx-target="#jobs-container"
-<<<<<<< HEAD
            hx-include="[name='category'], [name='sort'], [name='min_wage'], [name='radius']"
-=======
-           hx-include="[name='category'], [name='sort'], [name='min_wage']"
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
            hx-indicator="#loading-spinner">
   </div>
 
@@ -85,7 +74,6 @@
     </div>
 
     <div class="d-flex align-items-center gap-2">
-<<<<<<< HEAD
       <select name="radius" 
               class="form-select form-select-sm border-subtle rounded-pill py-1 px-3" 
               style="width: auto; background-color: var(--bg-surface); color: var(--text-main);"
@@ -99,18 +87,12 @@
         <option value="12" {% if active_radius == '12' %}selected{% endif %}>Within 12 km</option>
       </select>
 
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
       <select name="sort" 
               class="form-select form-select-sm border-subtle rounded-pill py-1 px-3" 
               style="width: auto; background-color: var(--bg-surface); color: var(--text-main);"
               hx-get="{% url 'worker_dashboard' %}"
               hx-target="#jobs-container"
-<<<<<<< HEAD
               hx-include="[name='q'], [name='category'], [name='min_wage'], [name='radius']">
-=======
-              hx-include="[name='q'], [name='category'], [name='min_wage']">
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         <option value="newest">Sort: Newest First</option>
         <option value="wage_high">Sort: Highest Wage</option>
         <option value="distance">Sort: Nearest Distance</option>
@@ -121,11 +103,7 @@
               style="width: auto; background-color: var(--bg-surface); color: var(--text-main);"
               hx-get="{% url 'worker_dashboard' %}"
               hx-target="#jobs-container"
-<<<<<<< HEAD
               hx-include="[name='q'], [name='category'], [name='sort'], [name='radius']">
-=======
-              hx-include="[name='q'], [name='category'], [name='sort']">
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         <option value="">Wage: Any</option>
         <option value="600">₹600+ / day</option>
         <option value="800">₹800+ / day</option>

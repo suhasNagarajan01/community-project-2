@@ -11,7 +11,6 @@
           </span>
         </div>
 
-<<<<<<< HEAD
         {% if job.is_nearby or job.in_priority %}
           <div class="mb-2 d-flex flex-wrap gap-1">
             <span class="badge bg-warning text-dark fw-bold">
@@ -32,9 +31,6 @@
             <img src="{{ job.site_photo.url }}" alt="Site preview" class="img-fluid rounded-3 border border-subtle w-100" style="max-height: 150px; object-fit: cover;">
           </div>
         {% endif %}
-=======
-        <h5 class="fw-bold mb-1" style="color: var(--text-main);">{{ job.title }}</h5>
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         
         <p class="text-muted small mb-3" style="line-height: 1.45;">
           {{ job.description|truncatewords:24 }}
@@ -54,18 +50,13 @@
         </div>
 
         <!-- Locality & Distance -->
-<<<<<<< HEAD
         <div class="d-flex align-items-center flex-wrap gap-3 text-muted small mb-3">
-=======
-        <div class="d-flex align-items-center gap-3 text-muted small mb-3">
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
           <div>
             <i class="bi bi-geo-alt-fill text-danger me-1"></i>
             <span class="fw-semibold">{{ job.location }}</span>
           </div>
           <div>
             <i class="bi bi-pin-map text-primary me-1"></i>
-<<<<<<< HEAD
             <span>~{{ job.calculated_distance|default:job.estimated_distance_km }} km away</span>
           </div>
           <div>
@@ -78,9 +69,6 @@
                 <i class="bi bi-globe me-1"></i>Open to All Platform Workers
               </span>
             {% endif %}
-=======
-            <span>~{{ job.estimated_distance_km }} km away</span>
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
           </div>
         </div>
       </div>
@@ -88,7 +76,6 @@
       <!-- Card Footer: Contractor info & Action -->
       <div class="pt-3 border-top border-subtle d-flex align-items-center justify-content-between mt-2">
         <div class="d-flex align-items-center gap-2">
-<<<<<<< HEAD
           {% if job.contractor.profile_picture %}
             <img src="{{ job.contractor.profile_picture.url }}" alt="{{ job.contractor.username }}" class="rounded-circle object-fit-cover" style="width: 34px; height: 34px; border: 1.5px solid var(--brand-primary);">
           {% else %}
@@ -96,23 +83,13 @@
               {{ job.contractor.first_name|default:job.contractor.username|slice:":1"|upper }}
             </div>
           {% endif %}
-=======
-          <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 32px; height: 32px; background: var(--border-subtle); color: var(--text-main); font-size: 0.75rem;">
-            {{ job.contractor.first_name|default:job.contractor.username|slice:":1"|upper }}
-          </div>
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
           <div>
             <div class="small fw-semibold lh-1" style="color: var(--text-main);">
               {{ job.contractor.contractor_profile.company_name|default:job.contractor.first_name|default:job.contractor.username }}
             </div>
             <div class="star-rating small">
-<<<<<<< HEAD
               <i class="bi bi-star-fill"></i> {{ job.contractor.contractor_profile.display_rating|default:"N/A" }}
               <span class="text-muted fw-normal">({{ job.contractor.contractor_profile.total_ratings_count|default:"0" }})</span>
-=======
-              <i class="bi bi-star-fill"></i> {{ job.contractor.contractor_profile.rating|default:"4.90" }}
-              <span class="text-muted fw-normal">({{ job.contractor.contractor_profile.total_ratings_count|default:"14" }})</span>
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             </div>
           </div>
         </div>

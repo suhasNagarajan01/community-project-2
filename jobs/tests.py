@@ -2,10 +2,7 @@ from django.test import TestCase, Client
 from django.urls import reverse
 from accounts.models import User, WorkerProfile, ContractorProfile
 from jobs.models import Job, JobApplication, Review, WalletTransaction
-<<<<<<< HEAD
 from notifications.models import Notification
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 from decimal import Decimal
 
 class DailyWagePlatformTestCase(TestCase):
@@ -13,60 +10,36 @@ class DailyWagePlatformTestCase(TestCase):
         self.client = Client()
         # Create Worker
         self.worker_user = User.objects.create_user(
-<<<<<<< HEAD
             username='ramesh_kumar',
             password='worker123',
             role='WORKER',
             first_name='Ramesh Kumar',
-=======
-            username='test_worker',
-            password='password123',
-            role='WORKER',
-            first_name='Raju Worker',
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             phone_number='9876543210',
             locality='Indiranagar'
         )
         self.worker_profile = WorkerProfile.objects.create(
             user=self.worker_user,
             skills='Electrician, Plumber',
-<<<<<<< HEAD
             expected_daily_wage=Decimal('850.00'),
             rating=Decimal('4.94'),
             total_ratings_count=10,
             reliability_score=99,
-=======
-            expected_daily_wage=Decimal('800.00'),
-            rating=Decimal('4.80'),
-            reliability_score=95,
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             attendance_score=98,
             completed_jobs_count=10
         )
 
         # Create Contractor
         self.contractor_user = User.objects.create_user(
-<<<<<<< HEAD
             username='buildwell_infra',
             password='contractor123',
             role='CONTRACTOR',
             first_name='Rajesh Sharma',
-=======
-            username='test_contractor',
-            password='password123',
-            role='CONTRACTOR',
-            first_name='Kiran Contractor',
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             phone_number='9845012345',
             locality='Koramangala'
         )
         self.contractor_profile = ContractorProfile.objects.create(
             user=self.contractor_user,
-<<<<<<< HEAD
             company_name='BuildWell Infrastructure',
-=======
-            company_name='Kiran BuildTech',
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             business_type='Construction Contractor'
         )
 
@@ -79,11 +52,7 @@ class DailyWagePlatformTestCase(TestCase):
             required_skill='Masonry',
             location='Koramangala',
             pay_offered=Decimal('900.00'),
-<<<<<<< HEAD
             workers_required=1,
-=======
-            workers_required=2,
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             contact_phone='9845012345'
         )
 
@@ -91,16 +60,11 @@ class DailyWagePlatformTestCase(TestCase):
         score = self.worker_profile.recalculate_ranking()
         self.assertGreater(score, 70.0)
 
-<<<<<<< HEAD
     def test_home_page_loads_and_has_testimonials_marquee(self):
-=======
-    def test_home_page_loads(self):
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'RojgarSetu')
         self.assertContains(response, 'Worker Portal')
-<<<<<<< HEAD
         self.assertContains(response, 'testimonials-marquee-wrapper')
         self.assertContains(response, 'Trusted by Workers & Contractors')
         # Check that old sample postings block is removed
@@ -133,11 +97,6 @@ class DailyWagePlatformTestCase(TestCase):
 
     def test_worker_application_flow(self):
         self.client.login(username='ramesh_kumar', password='worker123')
-=======
-
-    def test_worker_application_flow(self):
-        self.client.login(username='test_worker', password='password123')
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         
         # Apply for job
         response = self.client.post(reverse('apply_job', args=[self.job.id]), {
@@ -149,24 +108,15 @@ class DailyWagePlatformTestCase(TestCase):
         self.assertIsNotNone(app)
         self.assertEqual(app.status, 'APPLIED')
 
-<<<<<<< HEAD
     def test_contractor_hiring_and_completion_idempotency(self):
         """Vulnerability test: verifies multiple 'complete' actions do NOT double-credit wallet."""
-=======
-    def test_contractor_hiring_and_completion_flow(self):
-        # Create application
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         app = JobApplication.objects.create(
             job=self.job,
             worker=self.worker_user,
             status='APPLIED'
         )
 
-<<<<<<< HEAD
         self.client.login(username='buildwell_infra', password='contractor123')
-=======
-        self.client.login(username='test_contractor', password='password123')
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 
         # Contractor hires worker
         response = self.client.get(reverse('update_application_status', args=[app.id, 'accept']), follow=True)
@@ -174,17 +124,12 @@ class DailyWagePlatformTestCase(TestCase):
         app.refresh_from_db()
         self.assertEqual(app.status, 'ACCEPTED')
 
-<<<<<<< HEAD
         # Contractor completes work first time -> credits wallet
-=======
-        # Contractor completes work and triggers payout
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         response = self.client.get(reverse('update_application_status', args=[app.id, 'complete']), follow=True)
         self.assertEqual(response.status_code, 200)
         app.refresh_from_db()
         self.assertEqual(app.status, 'COMPLETED')
 
-<<<<<<< HEAD
         initial_tx_count = WalletTransaction.objects.filter(worker=self.worker_user, job=self.job).count()
         self.assertEqual(initial_tx_count, 1)
 
@@ -239,21 +184,10 @@ class DailyWagePlatformTestCase(TestCase):
     def test_theme_toggle_api(self):
         response = self.client.post(reverse('toggle_theme'), {
             'theme': 'green',
-=======
-        # Verify wallet credit
-        wallet_tx = WalletTransaction.objects.filter(worker=self.worker_user, job=self.job).first()
-        self.assertIsNotNone(wallet_tx)
-        self.assertEqual(wallet_tx.amount, Decimal('900.00'))
-
-    def test_theme_toggle_api(self):
-        response = self.client.post(reverse('toggle_theme'), {
-            'theme': 'brown',
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             'mode': 'dark'
         })
         self.assertEqual(response.status_code, 200)
         data = response.json()
-<<<<<<< HEAD
         self.assertEqual(data['theme'], 'green')
         self.assertEqual(data['mode'], 'dark')
 
@@ -433,7 +367,3 @@ class DailyWagePlatformTestCase(TestCase):
         self.assertEqual(chat_res.status_code, 200)
         self.assertEqual(ChatMessage.objects.filter(conversation=conv).count(), 1)
         self.assertTrue(bool(ChatMessage.objects.get(conversation=conv).attachment))
-=======
-        self.assertEqual(data['theme'], 'brown')
-        self.assertEqual(data['mode'], 'dark')
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10

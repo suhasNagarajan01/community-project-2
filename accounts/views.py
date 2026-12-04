@@ -1,8 +1,5 @@
-<<<<<<< HEAD
 import json
 import os
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
@@ -13,12 +10,9 @@ from .models import User, WorkerProfile, ContractorProfile
 from .forms import WorkerRegistrationForm, ContractorRegistrationForm
 from jobs.models import Job, JobApplication, Review
 
-<<<<<<< HEAD
 ALLOWED_IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
 MAX_IMAGE_SIZE = 5 * 1024 * 1024  # 5 MB
 
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 def home_view(request):
     """Landing portal with worker vs contractor choice, platform statistics, and top jobs."""
     if request.user.is_authenticated:
@@ -27,14 +21,11 @@ def home_view(request):
         elif request.user.is_contractor:
             return redirect('contractor_dashboard')
 
-<<<<<<< HEAD
     if request.GET.get('clear_profile') == '1':
         resp = redirect('home')
         resp.delete_cookie('rojgarsetu_last_profile')
         return resp
 
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     recent_jobs = Job.objects.filter(status='OPEN')[:6]
     stats = {
         'active_jobs': Job.objects.filter(status='OPEN').count() or 42,
@@ -98,25 +89,19 @@ def register_view(request):
 
     if request.method == 'POST':
         submitted_role = request.POST.get('role_type')
-<<<<<<< HEAD
         uploaded_photo = request.FILES.get('profile_picture')
         if uploaded_photo:
             ext = os.path.splitext(uploaded_photo.name)[1].lower()
             if ext not in ALLOWED_IMAGE_EXTS or uploaded_photo.size > MAX_IMAGE_SIZE:
                 uploaded_photo = None
 
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         if submitted_role == 'WORKER':
             worker_form = WorkerRegistrationForm(request.POST)
             if worker_form.is_valid():
                 user = worker_form.save()
-<<<<<<< HEAD
                 if uploaded_photo:
                     user.profile_picture = uploaded_photo
                     user.save(update_fields=['profile_picture'])
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
                 login(request, user)
                 messages.success(request, "Worker account created! Welcome to the daily wage network.")
                 return redirect('worker_dashboard')
@@ -125,12 +110,9 @@ def register_view(request):
             contractor_form = ContractorRegistrationForm(request.POST)
             if contractor_form.is_valid():
                 user = contractor_form.save()
-<<<<<<< HEAD
                 if uploaded_photo:
                     user.profile_picture = uploaded_photo
                     user.save(update_fields=['profile_picture'])
-=======
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
                 login(request, user)
                 messages.success(request, "Contractor account created! You can now post jobs and hire workers.")
                 return redirect('contractor_dashboard')
@@ -144,7 +126,6 @@ def register_view(request):
 
 
 def logout_view(request):
-<<<<<<< HEAD
     """Logs out cleanly while remembering non-sensitive profile display card so profile remains visible."""
     profile_hint = None
     if request.user.is_authenticated:
@@ -171,24 +152,13 @@ def logout_view(request):
             samesite='Lax'
         )
     return response
-=======
-    logout(request)
-    messages.info(request, "You have been logged out successfully.")
-    return redirect('home')
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 
 
 @login_required
 def profile_view(request, user_id=None):
-<<<<<<< HEAD
     """Displays user profile strictly respecting per-person data access."""
     target_user = get_object_or_404(User, pk=user_id) if user_id else request.user
     reviews_received = target_user.reviews_received.select_related('reviewer', 'job').all().order_by('-created_at')
-=======
-    """Displays detailed user profile for worker or contractor."""
-    target_user = get_object_or_404(User, pk=user_id) if user_id else request.user
-    reviews_received = target_user.reviews_received.all().order_by('-created_at')
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
 
     worker_profile = getattr(target_user, 'worker_profile', None)
     contractor_profile = getattr(target_user, 'contractor_profile', None)
@@ -204,17 +174,12 @@ def profile_view(request, user_id=None):
 
 @login_required
 def profile_edit_view(request):
-<<<<<<< HEAD
     """Allows workers and contractors to update photo, bio, phone, locality, skills, and daily wage."""
-=======
-    """Allows workers and contractors to update bio, phone, locality, skills, and daily wage."""
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     user = request.user
     worker_profile = getattr(user, 'worker_profile', None)
     contractor_profile = getattr(user, 'contractor_profile', None)
 
     if request.method == 'POST':
-<<<<<<< HEAD
         user.first_name = request.POST.get('first_name', user.first_name).strip()
         user.phone_number = request.POST.get('phone_number', user.phone_number).strip()
         user.locality = request.POST.get('locality', user.locality).strip()
@@ -234,11 +199,6 @@ def profile_edit_view(request):
                 return redirect('profile_edit')
             user.profile_picture = uploaded_photo
 
-=======
-        user.first_name = request.POST.get('first_name', user.first_name)
-        user.phone_number = request.POST.get('phone_number', user.phone_number)
-        user.locality = request.POST.get('locality', user.locality)
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
         user.save()
 
         if user.is_worker and worker_profile:
@@ -266,29 +226,16 @@ def profile_edit_view(request):
 
 @login_required
 def settings_view(request):
-<<<<<<< HEAD
     """Settings page for appearance mode, language, and account info."""
-=======
-    """Settings page for appearance theme, dark mode, language, and account info."""
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     return render(request, 'accounts/settings.html')
 
 
 @require_POST
 def toggle_theme_api(request):
-<<<<<<< HEAD
     """API endpoint for dark/light mode using our single Emerald Green & White theme."""
     theme = 'green'  # Single unified theme decided
     mode = request.POST.get('mode', 'light')
 
-=======
-    """API endpoint to switch between green (Emerald/White) and brown (Warm Earth/Beige) & dark mode."""
-    theme = request.POST.get('theme', 'green')
-    mode = request.POST.get('mode', 'light')
-
-    if theme not in ['green', 'brown']:
-        theme = 'green'
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
     if mode not in ['light', 'dark']:
         mode = 'light'
 

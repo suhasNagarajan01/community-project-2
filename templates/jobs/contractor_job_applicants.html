@@ -48,7 +48,6 @@
           <div>
             <div class="d-flex justify-content-between align-items-start gap-2 mb-3">
               <div class="d-flex align-items-center gap-3">
-<<<<<<< HEAD
                 {% if app.worker.profile_picture %}
                   <img src="{{ app.worker.profile_picture.url }}" alt="{{ app.worker.username }}" class="rounded-circle object-fit-cover shadow-sm" style="width: 48px; height: 48px; border: 2px solid var(--brand-primary);">
                 {% else %}
@@ -61,16 +60,6 @@
                   <div class="star-rating small">
                     <i class="bi bi-star-fill"></i> {{ app.worker.worker_profile.display_rating|default:"N/A" }}
                     <span class="text-muted fw-normal">({{ app.worker.worker_profile.total_ratings_count|default:"0" }} reviews)</span>
-=======
-                <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm" style="width: 48px; height: 48px; background: var(--brand-primary-light); color: var(--brand-primary); font-size: 1.15rem; border: 2px solid var(--brand-primary);">
-                  {{ app.worker.first_name|default:app.worker.username|slice:":1"|upper }}
-                </div>
-                <div>
-                  <h5 class="fw-bold mb-0" style="color: var(--text-main);">{{ app.worker.get_full_name|default:app.worker.username }}</h5>
-                  <div class="star-rating small">
-                    <i class="bi bi-star-fill"></i> {{ app.worker.worker_profile.rating|default:"4.8" }}
-                    <span class="text-muted fw-normal">({{ app.worker.worker_profile.total_ratings_count|default:"10" }} reviews)</span>
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
                   </div>
                 </div>
               </div>
@@ -93,7 +82,6 @@
             <div class="row g-2 mb-3 p-2 rounded-2 text-center small" style="background: var(--bg-canvas);">
               <div class="col-4 border-end border-subtle">
                 <span class="text-muted d-block lh-1" style="font-size: 0.70rem;">RELIABILITY</span>
-<<<<<<< HEAD
                 <strong class="text-success">{{ app.worker.worker_profile.reliability_score|default:"100" }}%</strong>
               </div>
               <div class="col-4 border-end border-subtle">
@@ -103,17 +91,6 @@
               <div class="col-4">
                 <span class="text-muted d-block lh-1" style="font-size: 0.70rem;">COMPLETED</span>
                 <strong>{{ app.worker.worker_profile.completed_jobs_count|default:"0" }} jobs</strong>
-=======
-                <strong class="text-success">{{ app.worker.worker_profile.reliability_score|default:"95" }}%</strong>
-              </div>
-              <div class="col-4 border-end border-subtle">
-                <span class="text-muted d-block lh-1" style="font-size: 0.70rem;">ATTENDANCE</span>
-                <strong class="text-primary">{{ app.worker.worker_profile.attendance_score|default:"98" }}%</strong>
-              </div>
-              <div class="col-4">
-                <span class="text-muted d-block lh-1" style="font-size: 0.70rem;">COMPLETED</span>
-                <strong>{{ app.worker.worker_profile.completed_jobs_count|default:"15" }} jobs</strong>
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
               </div>
             </div>
 

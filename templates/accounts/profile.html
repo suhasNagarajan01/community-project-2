@@ -13,7 +13,6 @@
         
         <!-- Profile Photo / Avatar -->
         <div class="position-relative d-inline-block mb-3">
-<<<<<<< HEAD
           {% if profile_user.profile_picture %}
             <img src="{{ profile_user.profile_picture.url }}" alt="{{ profile_user.username }}" class="rounded-circle object-fit-cover shadow-sm mx-auto d-block" style="width: 100px; height: 100px; border: 3px solid var(--brand-primary);">
           {% else %}
@@ -22,12 +21,6 @@
             </div>
           {% endif %}
           {% if worker_profile and worker_profile.total_ratings_count > 0 and worker_profile.reliability_score >= 90 %}
-=======
-          <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold shadow-sm mx-auto" style="width: 100px; height: 100px; background: var(--brand-primary-light); color: var(--brand-primary); font-size: 2.5rem; border: 3px solid var(--brand-primary);">
-            {{ profile_user.first_name|default:profile_user.username|slice:":1"|upper }}
-          </div>
-          {% if worker_profile and worker_profile.reliability_score >= 90 %}
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             <span class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-1" title="Top Rated Worker">
               <i class="bi bi-patch-check-fill fs-5"></i>
             </span>
@@ -45,7 +38,6 @@
         <div class="d-flex justify-content-center align-items-center gap-1 mb-3">
           <span class="star-rating fs-5">
             <i class="bi bi-star-fill"></i> 
-<<<<<<< HEAD
             {% if worker_profile %}{{ worker_profile.display_rating }}{% elif contractor_profile %}{{ contractor_profile.display_rating }}{% else %}N/A{% endif %}
           </span>
           <span class="text-muted small">
@@ -54,12 +46,6 @@
             {% elif contractor_profile %}
               {% if contractor_profile.total_ratings_count > 0 %}({{ contractor_profile.total_ratings_count }} verified reviews){% else %}(New Profile — No reviews yet){% endif %}
             {% else %}(N/A){% endif %}
-=======
-            {% if worker_profile %}{{ worker_profile.rating }}{% elif contractor_profile %}{{ contractor_profile.rating }}{% else %}5.0{% endif %}
-          </span>
-          <span class="text-muted small">
-            ({% if worker_profile %}{{ worker_profile.total_ratings_count }}{% elif contractor_profile %}{{ contractor_profile.total_ratings_count }}{% else %}0{% endif %} verified reviews)
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
           </span>
         </div>
 
@@ -140,19 +126,11 @@
           <div class="row g-3 mb-3">
             <div class="col-sm-4 text-center p-3 rounded-3" style="background: var(--brand-gradient-subtle); border: 1px solid var(--border-subtle);">
               <small class="text-muted d-block lh-1 mb-1">RELIABILITY</small>
-<<<<<<< HEAD
               <h3 class="fw-bold text-success mb-0">{% if worker_profile.completed_jobs_count > 0 %}{{ worker_profile.reliability_score }}%{% else %}N/A{% endif %}</h3>
             </div>
             <div class="col-sm-4 text-center p-3 rounded-3" style="background: var(--brand-gradient-subtle); border: 1px solid var(--border-subtle);">
               <small class="text-muted d-block lh-1 mb-1">ATTENDANCE</small>
               <h3 class="fw-bold text-primary mb-0">{% if worker_profile.completed_jobs_count > 0 %}{{ worker_profile.attendance_score }}%{% else %}N/A{% endif %}</h3>
-=======
-              <h3 class="fw-bold text-success mb-0">{{ worker_profile.reliability_score }}%</h3>
-            </div>
-            <div class="col-sm-4 text-center p-3 rounded-3" style="background: var(--brand-gradient-subtle); border: 1px solid var(--border-subtle);">
-              <small class="text-muted d-block lh-1 mb-1">ATTENDANCE</small>
-              <h3 class="fw-bold text-primary mb-0">{{ worker_profile.attendance_score }}%</h3>
->>>>>>> 69da4992fba8ae83075dc60b719a756f317daf10
             </div>
             <div class="col-sm-4 text-center p-3 rounded-3" style="background: var(--brand-gradient-subtle); border: 1px solid var(--border-subtle);">
               <small class="text-muted d-block lh-1 mb-1">COMPLETED JOBS</small>
