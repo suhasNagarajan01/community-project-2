@@ -40,7 +40,7 @@ def home_view(request):
 
 
 def login_view(request):
-    """Handles both Worker and Contractor login with role selector and demo accounts."""
+    """Handles both Worker and Contractor login with role selector and auto-seeded demo presets."""
     if request.user.is_authenticated:
         return redirect('dashboard_router')
 
@@ -48,22 +48,32 @@ def login_view(request):
 
     if request.method == 'POST':
         action = request.POST.get('action')
-        # Instant Demo Login support for frictionless review
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '')
+
+        # Ensure demo preset accounts exist even on a fresh Render database without manual seed_data
+        if action in ('demo_worker', 'demo_contractor') or username in ('ramesh_kumar', 'buildwell_infra'):
+            if not User.objects.filter(username='ramesh_kumar').exists() or not User.objects.filter(username='buildwell_infra').exists():
+                try:
+                    from django.core.management import call_command
+                    call_command('seed_data')
+                except Exception:
+                    pass
+
+        # Instant Demo Login support for frictionless review (mobile & desktop)
         if action == 'demo_worker':
-            demo_user = User.objects.filter(role='WORKER').first()
+            demo_user = User.objects.filter(username='ramesh_kumar').first() or User.objects.filter(role='WORKER').first()
             if demo_user:
                 login(request, demo_user)
                 messages.success(request, f"Logged in as Worker demo: {demo_user.get_full_name() or demo_user.username}")
                 return redirect('worker_dashboard')
         elif action == 'demo_contractor':
-            demo_user = User.objects.filter(role='CONTRACTOR').first()
+            demo_user = User.objects.filter(username='buildwell_infra').first() or User.objects.filter(role='CONTRACTOR').first()
             if demo_user:
                 login(request, demo_user)
                 messages.success(request, f"Logged in as Contractor demo: {demo_user.get_full_name() or demo_user.username}")
                 return redirect('contractor_dashboard')
 
-        username = request.POST.get('username', '').strip()
-        password = request.POST.get('password', '')
         user = authenticate(request, username=username, password=password)
         if user:
             login(request, user)
