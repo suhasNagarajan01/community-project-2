@@ -73,10 +73,10 @@
       </span>
     </div>
 
-    <div class="d-flex align-items-center gap-2">
+    <div class="d-flex flex-wrap align-items-center gap-2 w-100 w-md-auto">
       <select name="radius" 
-              class="form-select form-select-sm border-subtle rounded-pill py-1 px-3" 
-              style="width: auto; background-color: var(--bg-surface); color: var(--text-main);"
+              class="form-select form-select-sm border-subtle rounded-pill py-1 px-3 flex-grow-1 flex-sm-grow-0" 
+              style="width: auto; max-width: 100%; background-color: var(--bg-surface); color: var(--text-main);"
               hx-get="{% url 'worker_dashboard' %}"
               hx-target="#jobs-container"
               hx-include="[name='q'], [name='category'], [name='sort'], [name='min_wage']">

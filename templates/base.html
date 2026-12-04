@@ -3,7 +3,7 @@
 <html lang="en" data-theme="green" data-mode="{{ current_mode|default:'light' }}" data-bs-theme="{% if current_mode == 'dark' %}dark{% else %}light{% endif %}">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="color-scheme" content="{% if current_mode == 'dark' %}dark{% else %}light{% endif %}">
   
   <title>{% block title %}RojgarSetu | Daily Wage Worker & Contractor Marketplace{% endblock %}</title>
@@ -45,7 +45,7 @@
             </div>
             <div>
               <span class="fw-bold fs-5 d-block lh-1" style="color: var(--text-main);">RojgarSetu</span>
-              <small class="text-muted" style="font-size: 0.65rem; font-weight: 600; letter-spacing: 0.4px;">DAILY WAGE NETWORK</small>
+              <small class="text-muted d-none d-sm-block" style="font-size: 0.65rem; font-weight: 600; letter-spacing: 0.4px;">DAILY WAGE NETWORK</small>
             </div>
           </a>
         </div>
