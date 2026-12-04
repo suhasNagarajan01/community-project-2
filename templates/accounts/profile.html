@@ -126,11 +126,11 @@
           <div class="row g-3 mb-3">
             <div class="col-sm-4 text-center p-3 rounded-3" style="background: var(--brand-gradient-subtle); border: 1px solid var(--border-subtle);">
               <small class="text-muted d-block lh-1 mb-1">RELIABILITY</small>
-              <h3 class="fw-bold text-success mb-0">{{ worker_profile.reliability_score }}%</h3>
+              <h3 class="fw-bold text-success mb-0">{% if worker_profile.completed_jobs_count > 0 %}{{ worker_profile.reliability_score }}%{% else %}N/A{% endif %}</h3>
             </div>
             <div class="col-sm-4 text-center p-3 rounded-3" style="background: var(--brand-gradient-subtle); border: 1px solid var(--border-subtle);">
               <small class="text-muted d-block lh-1 mb-1">ATTENDANCE</small>
-              <h3 class="fw-bold text-primary mb-0">{{ worker_profile.attendance_score }}%</h3>
+              <h3 class="fw-bold text-primary mb-0">{% if worker_profile.completed_jobs_count > 0 %}{{ worker_profile.attendance_score }}%{% else %}N/A{% endif %}</h3>
             </div>
             <div class="col-sm-4 text-center p-3 rounded-3" style="background: var(--brand-gradient-subtle); border: 1px solid var(--border-subtle);">
               <small class="text-muted d-block lh-1 mb-1">COMPLETED JOBS</small>

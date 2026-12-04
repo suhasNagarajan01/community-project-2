@@ -89,10 +89,19 @@ def register_view(request):
 
     if request.method == 'POST':
         submitted_role = request.POST.get('role_type')
+        uploaded_photo = request.FILES.get('profile_picture')
+        if uploaded_photo:
+            ext = os.path.splitext(uploaded_photo.name)[1].lower()
+            if ext not in ALLOWED_IMAGE_EXTS or uploaded_photo.size > MAX_IMAGE_SIZE:
+                uploaded_photo = None
+
         if submitted_role == 'WORKER':
             worker_form = WorkerRegistrationForm(request.POST)
             if worker_form.is_valid():
                 user = worker_form.save()
+                if uploaded_photo:
+                    user.profile_picture = uploaded_photo
+                    user.save(update_fields=['profile_picture'])
                 login(request, user)
                 messages.success(request, "Worker account created! Welcome to the daily wage network.")
                 return redirect('worker_dashboard')
@@ -101,6 +110,9 @@ def register_view(request):
             contractor_form = ContractorRegistrationForm(request.POST)
             if contractor_form.is_valid():
                 user = contractor_form.save()
+                if uploaded_photo:
+                    user.profile_picture = uploaded_photo
+                    user.save(update_fields=['profile_picture'])
                 login(request, user)
                 messages.success(request, "Contractor account created! You can now post jobs and hire workers.")
                 return redirect('contractor_dashboard')

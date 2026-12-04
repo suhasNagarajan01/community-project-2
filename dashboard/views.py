@@ -28,6 +28,9 @@ def worker_dashboard(request):
     - Wage badges & distance estimation
     - HTMX live partial update support
     """
+    if request.user.is_contractor:
+        return redirect('contractor_dashboard')
+
     query = request.GET.get('q', '').strip()
     category = request.GET.get('category', '').strip()
     locality = request.GET.get('locality', '').strip()
@@ -114,6 +117,9 @@ def contractor_dashboard(request):
     - HTMX live search support
     - Floating '+' post job button
     """
+    if request.user.is_worker:
+        return redirect('worker_dashboard')
+
     query = request.GET.get('q', '').strip()
     skill_filter = request.GET.get('skill', '').strip()
     min_rating = request.GET.get('min_rating', '').strip()

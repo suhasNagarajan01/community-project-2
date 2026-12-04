@@ -39,9 +39,17 @@ def chat_list_view(request):
                 continue
         filtered.append(conv)
 
+    # Provide quick contacts so user can start a new WhatsApp chat directly from /chat/
+    existing_partner_ids = {c.other_person.id for c in conversations}
+    if user.is_worker:
+        quick_contacts = User.objects.filter(role='CONTRACTOR').exclude(id=user.id).exclude(id__in=existing_partner_ids)[:6]
+    else:
+        quick_contacts = User.objects.filter(role='WORKER').exclude(id=user.id).exclude(id__in=existing_partner_ids)[:6]
+
     return render(request, 'chat/chat_list.html', {
         'conversations': filtered,
         'search_q': search_q,
+        'quick_contacts': quick_contacts,
     })
 
 
