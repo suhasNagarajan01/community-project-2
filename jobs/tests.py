@@ -367,3 +367,60 @@ class DailyWagePlatformTestCase(TestCase):
         self.assertEqual(chat_res.status_code, 200)
         self.assertEqual(ChatMessage.objects.filter(conversation=conv).count(), 1)
         self.assertTrue(bool(ChatMessage.objects.get(conversation=conv).attachment))
+
+    def test_new_worker_and_contractor_register_logout_clear_profile_and_manual_login(self):
+        """Verifies registering new worker & contractor, logging out, crossing saved card, and logging in manually."""
+        # 1. Register new worker
+        reg_w = self.client.post(reverse('register'), {
+            'role_type': 'WORKER',
+            'first_name': 'Suresh Babu',
+            'username': 'suresh_new_worker',
+            'phone_number': '9900112233',
+            'locality': 'Whitefield',
+            'skills': 'Painting',
+            'expected_daily_wage': '800',
+            'experience_years': '3.0',
+            'languages_known': 'Kannada, Hindi',
+            'password': 'mypassword123',
+        }, follow=True)
+        self.assertEqual(reg_w.status_code, 200)
+        self.assertTrue(reg_w.context['user'].is_authenticated)
+
+        # Logout -> cross out saved profile (?clear_profile=1) -> manual login works
+        self.client.get(reverse('logout'))
+        clear_res = self.client.get(reverse('login') + '?clear_profile=1&role=WORKER', follow=True)
+        self.assertNotContains(clear_res, 'Your Profile (Signed Out)')
+
+        login_w = self.client.post(reverse('login'), {
+            'role_tab': 'WORKER',
+            'username': 'suresh_new_worker',
+            'password': 'mypassword123',
+        }, follow=True)
+        self.assertTrue(login_w.context['user'].is_authenticated)
+        self.assertEqual(login_w.context['user'].username, 'suresh_new_worker')
+        self.client.logout()
+
+        # 2. Register new contractor
+        reg_c = self.client.post(reverse('register'), {
+            'role_type': 'CONTRACTOR',
+            'first_name': 'Kiran Rao',
+            'company_name': 'Apex Builders',
+            'business_type': 'Construction Contractor',
+            'username': 'apex_contractor',
+            'phone_number': '9988776655',
+            'locality': 'HSR Layout',
+            'password': 'contractorpass123',
+        }, follow=True)
+        self.assertEqual(reg_c.status_code, 200)
+        self.assertTrue(reg_c.context['user'].is_authenticated)
+
+        # Logout -> cross out saved profile -> manual login works (even case-insensitive username)
+        self.client.get(reverse('logout'))
+        self.client.get(reverse('login') + '?clear_profile=1&role=CONTRACTOR', follow=True)
+        login_c = self.client.post(reverse('login'), {
+            'role_tab': 'CONTRACTOR',
+            'username': 'Apex_Contractor',
+            'password': 'contractorpass123',
+        }, follow=True)
+        self.assertTrue(login_c.context['user'].is_authenticated)
+        self.assertEqual(login_c.context['user'].username, 'apex_contractor')

@@ -40,14 +40,27 @@ def home_view(request):
 
 
 def login_view(request):
-    """Handles both Worker and Contractor login with role selector and auto-seeded demo presets."""
+    """Handles Worker and Contractor login, clear-profile manual login, and auto-seeded demo presets."""
     if request.user.is_authenticated:
         return redirect('dashboard_router')
 
-    role_tab = request.GET.get('role', 'WORKER')
+    if request.GET.get('clear_profile') == '1':
+        role_param = request.GET.get('role', 'WORKER').upper()
+        resp = redirect(f"/accounts/login/?role={role_param}&manual=1")
+        resp.delete_cookie('rojgarsetu_last_profile')
+        return resp
+
+    role_tab = request.GET.get('role', 'WORKER').upper()
+    if role_tab not in ('WORKER', 'CONTRACTOR'):
+        role_tab = 'WORKER'
+    manual_mode = request.GET.get('manual') == '1'
 
     if request.method == 'POST':
         action = request.POST.get('action')
+        role_tab = request.POST.get('role_tab', role_tab).upper()
+        if role_tab not in ('WORKER', 'CONTRACTOR'):
+            role_tab = 'WORKER'
+
         username = request.POST.get('username', '').strip()
         password = request.POST.get('password', '')
 
@@ -74,15 +87,25 @@ def login_view(request):
                 messages.success(request, f"Logged in as Contractor demo: {demo_user.get_full_name() or demo_user.username}")
                 return redirect('contractor_dashboard')
 
+        # Authenticate exact username, then case-insensitive username, then phone number
         user = authenticate(request, username=username, password=password)
+        if not user and username:
+            matched = User.objects.filter(username__iexact=username).first() or User.objects.filter(phone_number=username).first()
+            if matched:
+                user = authenticate(request, username=matched.username, password=password)
+
         if user:
             login(request, user)
             messages.success(request, f"Welcome back, {user.first_name or user.username}!")
             return redirect('dashboard_router')
         else:
-            messages.error(request, "Invalid username or password. Please try again.")
+            manual_mode = True
+            messages.error(request, "Invalid username or password. Please check your credentials and try again.")
 
-    return render(request, 'accounts/login.html', {'role_tab': role_tab})
+    return render(request, 'accounts/login.html', {
+        'role_tab': role_tab,
+        'manual_mode': manual_mode,
+    })
 
 
 def register_view(request):

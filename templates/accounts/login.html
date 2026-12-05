@@ -6,7 +6,7 @@
 {% block content %}
 <div class="container py-4 py-md-5">
   {% if last_profile and not user.is_authenticated %}
-  <div class="row justify-content-center mb-3">
+  <div class="row justify-content-center mb-3" id="saved-profile-card">
     <div class="col-md-8 col-lg-5">
       <div class="app-card p-3 d-flex align-items-center justify-content-between gap-2" style="border-left: 4px solid var(--brand-primary); background: var(--brand-primary-light);">
         <div class="d-flex align-items-center gap-3 min-w-0">
@@ -23,7 +23,7 @@
             <small class="text-muted d-block text-truncate">@{{ last_profile.username }} • {{ last_profile.role_display }}</small>
           </div>
         </div>
-        <a href="{% url 'home' %}?clear_profile=1" class="btn btn-sm btn-outline-secondary border-0" title="Clear saved profile">
+        <a href="{% url 'login' %}?clear_profile=1&role={{ role_tab }}" class="btn btn-sm btn-outline-secondary border-0" title="Dismiss and sign in manually with username & password" aria-label="Dismiss saved profile">
           <i class="bi bi-x-lg"></i>
         </a>
       </div>
@@ -40,10 +40,10 @@
             <i class="bi bi-person-lock fs-2"></i>
           </div>
           <h3 class="fw-bold mb-1" style="color: var(--text-main);">Welcome Back</h3>
-          <p class="text-muted small mb-0">Select your role to access your dedicated workspace</p>
+          <p class="text-muted small mb-0">Enter your username & password, or use a demo preset</p>
         </div>
 
-        <!-- Role Toggle Pills (Clicking instantly holds demo preset) -->
+        <!-- Role Toggle Pills -->
         <ul class="nav nav-pills nav-fill mb-3 p-1 rounded-pill" style="background-color: var(--border-subtle);" role="tablist">
           <li class="nav-item" role="presentation">
             <button class="nav-link rounded-pill py-2 fw-semibold {% if role_tab != 'CONTRACTOR' %}active{% endif %}" 
@@ -52,7 +52,7 @@
                     data-bs-target="#worker-pane" 
                     type="button" 
                     role="tab"
-                    onclick="loadWorkerPreset()"
+                    onclick="switchRoleTab('WORKER')"
                     style="{% if role_tab != 'CONTRACTOR' %}background: var(--brand-gradient); color: #fff;{% endif %}">
               <i class="bi bi-person-badge me-1"></i> Worker Login
             </button>
@@ -64,7 +64,7 @@
                     data-bs-target="#contractor-pane" 
                     type="button" 
                     role="tab"
-                    onclick="loadContractorPreset()"
+                    onclick="switchRoleTab('CONTRACTOR')"
                     style="{% if role_tab == 'CONTRACTOR' %}background: var(--brand-gradient); color: #fff;{% endif %}">
               <i class="bi bi-building me-1"></i> Contractor Login
             </button>
@@ -80,7 +80,7 @@
               </div>
               <div class="d-flex align-items-center gap-2">
                 <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" style="color: var(--brand-primary); font-size: 0.75rem;" onclick="loadWorkerPreset()">
-                  Fill
+                  Fill Demo
                 </button>
                 <form method="POST" action="{% url 'login' %}" class="d-inline">
                   {% csrf_token %}
@@ -97,10 +97,10 @@
               <input type="hidden" name="role_tab" value="WORKER">
 
               <div class="mb-3">
-                <label class="form-label fw-semibold small" style="color: var(--text-main);">Worker Username</label>
+                <label class="form-label fw-semibold small" style="color: var(--text-main);">Worker Username or Phone</label>
                 <div class="input-group">
                   <span class="input-group-text bg-transparent border-end-0 border-subtle"><i class="bi bi-person text-muted"></i></span>
-                  <input type="text" name="username" id="worker_username" class="form-control border-start-0 border-subtle" value="ramesh_kumar" placeholder="e.g. ramesh_kumar" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+                  <input type="text" name="username" id="worker_username" class="form-control border-start-0 border-subtle" value="{% if not manual_mode and last_profile and last_profile.role == 'WORKER' %}{{ last_profile.username }}{% elif not manual_mode and not last_profile %}ramesh_kumar{% endif %}" placeholder="Enter your username or phone" autocapitalize="none" autocorrect="off" spellcheck="false" required>
                 </div>
               </div>
 
@@ -108,7 +108,7 @@
                 <label class="form-label fw-semibold small" style="color: var(--text-main);">Password</label>
                 <div class="input-group">
                   <span class="input-group-text bg-transparent border-end-0 border-subtle"><i class="bi bi-key text-muted"></i></span>
-                  <input type="password" name="password" id="worker_password" class="form-control border-start-0 border-subtle" value="worker123" placeholder="••••••••" required>
+                  <input type="password" name="password" id="worker_password" class="form-control border-start-0 border-subtle" value="{% if not manual_mode and not last_profile %}worker123{% endif %}" placeholder="Enter your password" required>
                 </div>
               </div>
 
@@ -126,7 +126,7 @@
               </div>
               <div class="d-flex align-items-center gap-2">
                 <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold text-primary" style="font-size: 0.75rem;" onclick="loadContractorPreset()">
-                  Fill
+                  Fill Demo
                 </button>
                 <form method="POST" action="{% url 'login' %}" class="d-inline">
                   {% csrf_token %}
@@ -143,10 +143,10 @@
               <input type="hidden" name="role_tab" value="CONTRACTOR">
 
               <div class="mb-3">
-                <label class="form-label fw-semibold small" style="color: var(--text-main);">Company / Contractor Username</label>
+                <label class="form-label fw-semibold small" style="color: var(--text-main);">Contractor Username or Phone</label>
                 <div class="input-group">
                   <span class="input-group-text bg-transparent border-end-0 border-subtle"><i class="bi bi-building text-muted"></i></span>
-                  <input type="text" name="username" id="contractor_username" class="form-control border-start-0 border-subtle" value="buildwell_infra" placeholder="e.g. buildwell_infra" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+                  <input type="text" name="username" id="contractor_username" class="form-control border-start-0 border-subtle" value="{% if not manual_mode and last_profile and last_profile.role == 'CONTRACTOR' %}{{ last_profile.username }}{% elif not manual_mode and not last_profile %}buildwell_infra{% endif %}" placeholder="Enter your username or phone" autocapitalize="none" autocorrect="off" spellcheck="false" required>
                 </div>
               </div>
 
@@ -154,7 +154,7 @@
                 <label class="form-label fw-semibold small" style="color: var(--text-main);">Password</label>
                 <div class="input-group">
                   <span class="input-group-text bg-transparent border-end-0 border-subtle"><i class="bi bi-key text-muted"></i></span>
-                  <input type="password" name="password" id="contractor_password" class="form-control border-start-0 border-subtle" value="contractor123" placeholder="••••••••" required>
+                  <input type="password" name="password" id="contractor_password" class="form-control border-start-0 border-subtle" value="{% if not manual_mode and not last_profile %}contractor123{% endif %}" placeholder="Enter your password" required>
                 </div>
               </div>
 
@@ -182,66 +182,67 @@
 </div>
 
 <script>
+  function switchRoleTab(role) {
+    const wTab = document.getElementById('worker-tab');
+    const cTab = document.getElementById('contractor-tab');
+    if (role === 'CONTRACTOR') {
+      if (cTab) { cTab.style.background = 'var(--brand-gradient)'; cTab.style.color = '#fff'; }
+      if (wTab) { wTab.style.background = 'transparent'; wTab.style.color = 'var(--text-main)'; }
+    } else {
+      if (wTab) { wTab.style.background = 'var(--brand-gradient)'; wTab.style.color = '#fff'; }
+      if (cTab) { cTab.style.background = 'transparent'; cTab.style.color = 'var(--text-main)'; }
+    }
+  }
+
   function loadWorkerPreset() {
+    switchRoleTab('WORKER');
     const u = document.getElementById('worker_username');
     const p = document.getElementById('worker_password');
     if (u) u.value = 'ramesh_kumar';
     if (p) p.value = 'worker123';
-
-    const wTab = document.getElementById('worker-tab');
-    const cTab = document.getElementById('contractor-tab');
-    if (wTab) {
-      wTab.style.background = 'var(--brand-gradient)';
-      wTab.style.color = '#fff';
-    }
-    if (cTab) {
-      cTab.style.background = 'transparent';
-      cTab.style.color = 'var(--text-main)';
-    }
   }
 
   function loadContractorPreset() {
+    switchRoleTab('CONTRACTOR');
     const u = document.getElementById('contractor_username');
     const p = document.getElementById('contractor_password');
     if (u) u.value = 'buildwell_infra';
     if (p) p.value = 'contractor123';
-
-    const wTab = document.getElementById('worker-tab');
-    const cTab = document.getElementById('contractor-tab');
-    if (cTab) {
-      cTab.style.background = 'var(--brand-gradient)';
-      cTab.style.color = '#fff';
-    }
-    if (wTab) {
-      wTab.style.background = 'transparent';
-      wTab.style.color = 'var(--text-main)';
-    }
   }
 
-  // Also bind Bootstrap tab event so touch/mobile switching always loads presets
-  document.getElementById('worker-tab')?.addEventListener('shown.bs.tab', loadWorkerPreset);
-  document.getElementById('contractor-tab')?.addEventListener('shown.bs.tab', loadContractorPreset);
+  document.getElementById('worker-tab')?.addEventListener('shown.bs.tab', () => switchRoleTab('WORKER'));
+  document.getElementById('contractor-tab')?.addEventListener('shown.bs.tab', () => switchRoleTab('CONTRACTOR'));
 
-  // Check URL query parameter ?role=contractor or ?username=...
   document.addEventListener('DOMContentLoaded', () => {
     const urlParams = new URLSearchParams(window.location.search);
     const roleParam = urlParams.get('role');
     const userParam = urlParams.get('username');
+    const isManual = urlParams.get('manual') === '1';
 
     if (roleParam === 'CONTRACTOR' || roleParam === 'contractor') {
       const cTab = document.getElementById('contractor-tab');
-      if (cTab) cTab.click();
+      if (cTab && window.bootstrap) {
+        bootstrap.Tab.getOrCreateInstance(cTab).show();
+      } else if (cTab) {
+        cTab.click();
+      }
+      switchRoleTab('CONTRACTOR');
       if (userParam) {
         const cu = document.getElementById('contractor_username');
         const cp = document.getElementById('contractor_password');
         if (cu) cu.value = userParam;
         if (cp && userParam !== 'buildwell_infra') cp.value = '';
       }
-    } else if (userParam) {
-      const wu = document.getElementById('worker_username');
-      const wp = document.getElementById('worker_password');
-      if (wu) wu.value = userParam;
-      if (wp && userParam !== 'ramesh_kumar') wp.value = '';
+      if (isManual) document.getElementById('contractor_username')?.focus();
+    } else {
+      switchRoleTab('WORKER');
+      if (userParam) {
+        const wu = document.getElementById('worker_username');
+        const wp = document.getElementById('worker_password');
+        if (wu) wu.value = userParam;
+        if (wp && userParam !== 'ramesh_kumar') wp.value = '';
+      }
+      if (isManual) document.getElementById('worker_username')?.focus();
     }
   });
 </script>

@@ -1,118 +1,37 @@
-# RojgarSetu - Daily Wage Worker & Contractor Job Platform
+# RojgarSetu — Daily Wage Worker & Contractor Platform
 
-A modern, production-oriented daily wage job marketplace built with **Django**, **HTMX**, **Bootstrap 5.3**, and **Custom CSS**. 
-
-Designed specifically to eliminate income instability for local daily laborers (electricians, plumbers, masons, painters, housekeeping, security, and helpers) while giving contractors and households verified, rated skilled workers on short notice.
+**RojgarSetu** is a mobile-first local job marketplace built with **Django**, **HTMX**, **Bootstrap 5.3**, and **SQLite / PostgreSQL**. It connects daily wage workers (electricians, plumbers, painters, masons, housekeeping, helpers) directly with contractors and households—removing middlemen, displaying upfront daily wages, and tracking work history and ratings.
 
 ---
 
-## 🎨 Dual Theme System (Green/White vs Brown/Beige)
+## Project Sections & What Each Part Does
 
-To fulfill your exact aesthetic inquiry:
-> *"follow green, white theme for web application, or brown, beige?"*
-
-This platform provides **both** in a unified, switchable design system:
-
-1. **Emerald Green & Crisp White (Default Theme)**
-   - **Vibe**: High-contrast, clean, symbolizing growth, daily prosperity, approved assignments, and vitality.
-   - **Colors**: Emerald `#059669`, `#10B981`, Mint `#34D399`, pristine white `#FFFFFF`, cool slate `#0F172A` / `#F8FAFC`.
-2. **Warm Earth & Soft Beige (Alternative Theme)**
-   - **Vibe**: Warm craft, artisan masonry, grounded clay/amber tones with gentle linen comfort.
-   - **Colors**: Deep earth `#78350F`, warm amber `#92400E`, `#D97706`, creamy beige `#FEF3C7`, `#FFFDF7`.
-3. **Dark / Light Mode**:
-   - Both palettes adapt viewport-wide to system preferences and include manual 1-click toggles in the top navbar and settings page.
-   - Follows modern web platform standards (`color-scheme: light dark;`, `light-dark()` tokens, and accessible WCAG contrast).
+| Directory / File | Purpose & Responsibilities |
+| :--- | :--- |
+| **`project/`** | Core Django configuration (`settings.py` with SQLite/PostgreSQL auto-switching & WhiteNoise static serving, `urls.py` routing & media serving, `wsgi.py` / `asgi.py`). |
+| **`accounts/`** | User authentication (`Worker` and `Contractor` login/registration), signed-out profile hint cookie, **Profile & Photo Upload** (`profile_picture`), **Settings** (single **Emerald Green & Crisp White** theme + Dark/Light mode), `WorkerProfile` / `ContractorProfile` (new profiles start with `N/A` rating), and `seed_data` management command. |
+| **`dashboard/`** | **Home** live marketplace feeds & Worker Wallet: `worker_dashboard` (browse/filter open nearby jobs by N-km radius, category, and wage), `contractor_dashboard` (browse workers ranked by rating, reliability, and attendance), `worker_wallet_view` (earnings ledger & UPI payout simulation), and `worker_applications_view` (**My Jobs & History** with ratings). |
+| **`jobs/`** | Job posting (`post_job_view` with **Site Photo** upload & **N-km Proximity Radius** live analyzer in `utils.py` that alerts nearby workers first), job detail & apply flow, applicant hiring/completion (`update_application_status` auto-credits worker wallet), **Contractor Jobs & History with Ratings**, and 4-factor `Review` submission (auto-updates profile ratings). |
+| **`chat/`** | **WhatsApp-style Messaging**: per-user isolated conversations, search, unread counters, sent/received bubbles, `✓✓` read receipts, quote-replies, quick-reply chips, photo attachments with modal preview, and message deletion. |
+| **`notifications/`** | Per-user alert feed (priority nearby job alerts, application updates, hiring confirmations, wage credits, reviews, and chat alerts) with open-redirect protection. |
+| **`templates/` & `static/`** | Responsive Django templates (`base.html` with centered **Home** bottom nav, top-right **My Profile**, and **Logout** in the hamburger drawer) + unified `theme.css` & `theme-toggle.js`. |
+| **`static-demo/`** | Standalone static HTML/CSS/JS preview files for lightweight static hosting. |
 
 ---
 
-## 🚀 Key Features
+## Quick Start (Local)
 
-### For Daily Wage Workers (Job Seekers)
-- **Nearby Job Search & HTMX Filtering**: Search by trade, skill, locality, distance, or minimum wage without full page reloads.
-- **Upfront Transparent Wages**: Each job card clearly highlights the daily wage offered (e.g. `₹850/day`), duration, and contractor rating.
-- **Worker Digital Wallet**:
-  - Lifetime verified earnings summary.
-  - Pending employer clearances awaiting task sign-off.
-  - Payment ledger and instant UPI withdrawal simulation (`9876543210@upi`).
-- **Reputation & Ranking**: Track punctuality score, work quality, attendance %, and client reviews.
-- **Mobile-First Bottom Navigation**: Persistent bar with Home, Wallet, Applied Jobs, Chat, and Profile.
-
-### For Contractors & Employers (Hiring)
-- **Smart Worker Rankings**: Worker cards ranked using a weighted formula:
-  $$\text{Ranking Score} = (\text{Rating} \times 0.40) + (\text{Reliability} \times 0.30) + (\text{Attendance} \times 0.20) + (\text{Completed Jobs} \times 0.20)$$
-- **Quick Job Posting**: Floating Action Button (`+`) allows broadcasting a job in under 60 seconds with required skills, pay, location, and workers needed.
-- **Applicant Management**:
-  - Accept & hire workers.
-  - Mark work complete: automatically credits daily wage to the worker's wallet.
-  - 4-factor review submission (Punctuality, Quality, Communication, Reliability).
-- **Direct Communication**: One-tap phone dialer and interactive in-app chat.
-
----
-
-## 🛠️ Technology Stack & Architecture
-
-- **Backend**: Python 3, Django 6
-- **Database**: 
-  - SQLite (Default for instant zero-setup local execution)
-  - PostgreSQL ready via `dj-database-url` (Automatic on Render/Production)
-- **Frontend Interactivity**: HTMX (live search, filter updates, chat stream)
-- **Styling**: Bootstrap 5.3 + Bootstrap Icons + Custom Modern CSS (`theme.css`)
-- **Static Assets**: WhiteNoise (compressed static file serving)
-- **Deployment**: Render-ready with `render.yaml` and `Procfile`
-
----
-
-## ⚡ Quick Start & Running Locally
-
-### 1. Activate Virtual Environment
 ```bash
-# Windows
-.venv\Scripts\activate
-
-# Linux / Mac
-source .venv/bin/activate
-```
-
-### 2. Run Database Migrations
-```bash
+# 1. Run migrations
 python manage.py migrate
-```
 
-### 3. Seed Realistic Sample Data
-Populates 8 verified workers, 4 contractors, 8 open jobs across Bengaluru localities, wallet ledger records, and reviews:
-```bash
+# 2. (Optional) Seed demo workers, contractors & jobs
 python manage.py seed_data
-```
 
-### 4. Start Development Server
-```bash
+# 3. Start server
 python manage.py runserver
 ```
-Visit: **`http://127.0.0.1:8000/`**
 
----
-
-## 🔑 Pre-seeded Demo Accounts
-
-For instant testing and evaluation without manual signup:
-
-| Role | Username | Password | Notes |
-|---|---|---|---|
-| **Admin** | `admin` | `admin123` | Django Admin at `/admin/` |
-| **Worker (Electrician)** | `ramesh_kumar` | `worker123` | Top-rated electrician (4.94★), wallet balance & jobs |
-| **Worker (Plumber)** | `manjunath_plumber` | `worker123` | Plumbing & tank cleaning (4.89★) |
-| **Worker (Painter)** | `sunil_verma` | `worker123` | Putty & roller specialist (4.82★) |
-| **Contractor (Construction)** | `buildwell_infra` | `contractor123` | Rajesh Sharma, BuildWell Infrastructure |
-| **Contractor (Renovations)**| `prestige_homes` | `contractor123` | Suresh Reddy, Prestige Home Renovations |
-
-> **Pro Tip**: The Login page includes 1-click **"Quick Demo Login"** buttons for both Worker and Contractor roles!
-
----
-
-## 🧪 Running Automated Tests
-
-A test suite verifying ranking algorithms, application flows, wallet payouts, and theme endpoints is included:
-```bash
-python manage.py test jobs
-```
-*(Runs and verifies all model and view flows with 100% pass rate)*.
+- **Demo Worker**: `ramesh_kumar` / `worker123` (or click **1-Tap Demo** on the Worker tab)
+- **Demo Contractor**: `buildwell_infra` / `contractor123` (or click **1-Tap Demo** on the Contractor tab)
+- **Tests**: `python manage.py test`
