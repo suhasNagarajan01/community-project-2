@@ -9,6 +9,7 @@ from .forms import JobPostForm, ReviewForm
 from accounts.models import User, WorkerProfile, ContractorProfile
 from notifications.models import Notification
 from .utils import analyze_location_for_workers, calculate_distance_between, extract_locality_key
+from project.mongo import log_activity_event
 
 @login_required
 def post_job_view(request):
@@ -23,6 +24,7 @@ def post_job_view(request):
             job = form.save(commit=False)
             job.contractor = request.user
             job.save()
+            log_activity_event('JOB_POSTED', request.user, {'job_id': job.id, 'title': job.title, 'location': job.location, 'radius_km': job.radius_km})
 
             # Analyze location & dispatch priority alerts to nearby workers within radius_km
             analysis = analyze_location_for_workers(job.location, job.radius_km, job.required_skill)
@@ -340,6 +342,7 @@ def create_review_view(request, job_id, reviewee_id):
 
             review.overall_rating = round(overall, 2)
             review.save()  # Automatically triggers Review.recalculate_reviewee_rating()
+            log_activity_event('REVIEW_SUBMITTED', request.user, {'job_id': job.id, 'reviewee_id': reviewee.id, 'overall_rating': float(review.overall_rating)})
 
             Notification.objects.create(
                 recipient=reviewee,

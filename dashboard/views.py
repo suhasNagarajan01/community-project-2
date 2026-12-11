@@ -6,6 +6,7 @@ from django.contrib import messages
 from decimal import Decimal, InvalidOperation
 from accounts.models import User, WorkerProfile, ContractorProfile
 from jobs.models import Job, JobApplication, WalletTransaction
+from project.mongo import log_activity_event
 
 @login_required
 def dashboard_router(request):
@@ -208,6 +209,7 @@ def worker_wallet_view(request):
                             status='COMPLETED',
                             description=f"Direct UPI payout to {request.user.phone_number or 'registered account'}"
                         )
+                        log_activity_event('WALLET_WITHDRAWAL', request.user, {'amount': float(amount)})
                         messages.success(request, f"Payout of ₹{amount:.2f} initiated successfully to your UPI!")
                         return redirect('worker_wallet')
                     else:

@@ -8,6 +8,7 @@ from .models import Conversation, ChatMessage
 from accounts.models import User
 from jobs.models import Job
 from notifications.models import Notification
+from project.mongo import log_chat_message_to_mongo
 
 ALLOWED_CHAT_EXTS = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
 MAX_CHAT_IMAGE_SIZE = 5 * 1024 * 1024  # 5 MB
@@ -95,6 +96,7 @@ def chat_detail_view(request, conversation_id):
                 reply_to=reply_to_obj
             )
             conversation.save()  # triggers updated_at auto_now
+            log_chat_message_to_mongo(new_msg)
 
             notif_preview = text[:80] if text else "📷 Sent a photo"
             Notification.objects.create(

@@ -87,6 +87,10 @@ else:
         }
     }
 
+# MongoDB Atlas Integration (for real-time Chat & Activity Telemetry)
+MONGODB_URI = os.environ.get('MONGODB_URI', '').strip()
+MONGODB_DB_NAME = os.environ.get('MONGODB_DB_NAME', 'rojgarsetu').strip()
+
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
     {
