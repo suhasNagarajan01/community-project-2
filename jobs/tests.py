@@ -424,3 +424,82 @@ class DailyWagePlatformTestCase(TestCase):
         }, follow=True)
         self.assertTrue(login_c.context['user'].is_authenticated)
         self.assertEqual(login_c.context['user'].username, 'apex_contractor')
+
+    def test_unauthenticated_no_login_guards_and_parallel_cross_process(self):
+        """Tests all no-login guards and a full parallel two-session Worker + Contractor cross-process."""
+        anon = Client()
+        protected_urls = [
+            reverse('worker_dashboard'),
+            reverse('contractor_dashboard'),
+            reverse('worker_wallet'),
+            reverse('worker_applications'),
+            reverse('post_job'),
+            reverse('contractor_jobs'),
+            reverse('profile'),
+            reverse('profile_edit'),
+            reverse('settings'),
+            reverse('chat_list'),
+            reverse('notification_list'),
+        ]
+        for url in protected_urls:
+            res = anon.get(url, follow=False)
+            self.assertEqual(res.status_code, 302, f"Unauthenticated access not redirected for {url}")
+
+        # Parallel sessions: Contractor Tab + Worker Tab
+        contractor_tab = Client()
+        worker_tab = Client()
+        self.assertTrue(contractor_tab.login(username='buildwell_infra', password='contractor123'))
+        self.assertTrue(worker_tab.login(username='ramesh_kumar', password='worker123'))
+
+        # 1. Contractor posts a job
+        contractor_tab.post(reverse('post_job'), {
+            'title': 'Cross-Process Plumbing Fix',
+            'category': 'PLUMBING',
+            'description': 'Fix kitchen pipe leak.',
+            'required_skill': 'Plumber',
+            'city': 'Bengaluru',
+            'location': 'Indiranagar',
+            'radius_km': '5',
+            'priority_window_minutes': '30',
+            'pay_offered': '950.00',
+            'pay_type': 'DAILY',
+            'duration': '1 Day',
+            'workers_required': '1',
+            'contact_phone': '9845012345',
+            'start_date': '2026-12-15',
+        }, follow=True)
+        new_job = Job.objects.get(title='Cross-Process Plumbing Fix')
+
+        # 2. Worker sees job on Home feed and applies
+        w_home = worker_tab.get(reverse('worker_dashboard'))
+        self.assertContains(w_home, 'Cross-Process Plumbing Fix')
+        worker_tab.post(reverse('apply_job', args=[new_job.id]), {'worker_note': 'On my way'}, follow=True)
+        app = JobApplication.objects.get(job=new_job, worker=self.worker_user)
+
+        # 3. Worker & Contractor exchange WhatsApp chat messages
+        worker_tab.get(reverse('start_chat_with_job', args=[self.contractor_user.id, new_job.id]), follow=True)
+        from chat.models import Conversation, ChatMessage
+        conv = Conversation.objects.get(contractor=self.contractor_user, worker=self.worker_user, job=new_job)
+        worker_tab.post(reverse('chat_detail', args=[conv.id]), {'message': 'Confirming 9 AM tomorrow?'}, follow=True)
+        c_chat = contractor_tab.get(reverse('chat_detail', args=[conv.id]))
+        self.assertContains(c_chat, 'Confirming 9 AM tomorrow?')
+        self.assertTrue(ChatMessage.objects.filter(conversation=conv, is_read=True).exists())
+
+        # 4. Contractor hires & completes -> job auto-moves to COMPLETED & History & Ratings
+        contractor_tab.get(reverse('update_application_status', args=[app.id, 'accept']), follow=True)
+        contractor_tab.get(reverse('update_application_status', args=[app.id, 'complete']), follow=True)
+        new_job.refresh_from_db()
+        self.assertEqual(new_job.status, 'COMPLETED')
+
+        # 5. Mutual reviews -> both appear in History & Ratings tabs
+        contractor_tab.post(reverse('create_review', args=[new_job.id, self.worker_user.id]), {
+            'punctuality': '5', 'work_quality': '5', 'communication': '4', 'reliability': '5', 'comment': 'Great!'
+        }, follow=True)
+        worker_tab.post(reverse('create_review', args=[new_job.id, self.contractor_user.id]), {
+            'timely_payment': '5', 'behavior': '5', 'accuracy': '5', 'safety': '5', 'comment': 'Instant pay!'
+        }, follow=True)
+
+        w_history = worker_tab.get(reverse('worker_applications'))
+        c_history = contractor_tab.get(reverse('contractor_jobs'))
+        self.assertContains(w_history, 'Cross-Process Plumbing Fix')
+        self.assertContains(c_history, 'Cross-Process Plumbing Fix')

@@ -244,6 +244,11 @@ def update_application_status(request, app_id, action):
         app.status = 'COMPLETED'
         app.save(update_fields=['status'])
 
+        # Auto-mark job COMPLETED once all hired workers finish (moves to Contractor History & Ratings)
+        if job.workers_hired >= job.workers_required and not job.applications.filter(status='ACCEPTED').exists():
+            job.status = 'COMPLETED'
+            job.save(update_fields=['status'])
+
         # Update worker profile completed count
         worker_profile = getattr(worker, 'worker_profile', None)
         if worker_profile:
